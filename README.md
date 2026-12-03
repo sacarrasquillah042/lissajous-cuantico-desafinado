@@ -41,7 +41,7 @@ presentacion/        Diapositivas de la sustentación
 Requisitos: Python ≥ 3.10 y `python3-venv` (`sudo apt install python3-venv`).
 
 ```bash
-git clone https://github.com/<usuario>/lissajous-cuantico-desafinado.git
+git clone https://github.com/sacarrasquillah042/lissajous-cuantico-desafinado.git
 cd lissajous-cuantico-desafinado
 ./configurar_entorno.sh          # crea .venv, instala dependencias y registra el kernel
 source .venv/bin/activate
