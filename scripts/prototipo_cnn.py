@@ -15,20 +15,11 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn as nn
-
 from lissajous_q.datos import TablaDensidades, generar_dataset
+from lissajous_q.red import red
 
 RAIZ = Path(__file__).resolve().parents[1]
 
-
-def red(bins):
-    lado = bins // 8
-    return nn.Sequential(
-        nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-        nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-        nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-        nn.Flatten(), nn.Linear(64 * lado * lado, 128), nn.ReLU(), nn.Linear(128, 1))
 
 
 def main():

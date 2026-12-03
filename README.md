@@ -56,7 +56,10 @@ En Linux, `pip install torch` instala la rueda con soporte CUDA; el script infor
 |---|---|
 | Pruebas (normalización, ∇·J = 0, precesión exacta, F_Q = N) | `pytest -q` |
 | Todas las figuras | `jupyter lab notebooks/lissajous_cuantico.ipynb` → *Run All* (se guardan en `notebooks/figuras/`) |
-| CNN vs MLE vs Cramér–Rao | `python scripts/prototipo_cnn.py` |
+| CNN vs MLE vs Cramér–Rao (fase en un instante) | `python scripts/prototipo_cnn.py --ntrain 100000 --nval 5000 --epocas 40` |
+| Estimación de $\delta_{\rm ef}$ con fotos en varios instantes (1:1) | `python scripts/estimar_delta.py --cnn resultados/cnn_fase.pt` |
+| Estimación de $\delta_{\rm ef}$, caso anisótropo 1:2 (solo MLE) | `python scripts/estimar_delta.py --p 1 --q 2 --N 8` |
+| Convergencia respecto a la malla | `python scripts/convergencia.py` |
 | Póster | compilar `poster/main.tex` con XeLaTeX |
 
 Parámetros por defecto del prototipo: N = 10, razón 1:1, M = 2000 detecciones, imágenes 48×48, 30 000 ejemplos, 25 épocas, Adam (lr = 1e-3), semilla 0.
@@ -76,7 +79,7 @@ Parámetros por defecto del prototipo: N = 10, razón 1:1, M = 2000 detecciones,
 - [x] Póster (octubre 2026)
 - [x] Guía de estudio, explicación del póster y guion
 - [x] Verificación bibliográfica del gap
-- [ ] Estimación de $\delta_{\rm ef}$ en el tiempo (MLE + CNN) y tabla de convergencia
+- [x] Scripts de estimación de $\delta_{\rm ef}$ en el tiempo (MLE + CNN) y de convergencia
 - [ ] Manuscrito IMRaD
 - [ ] Diapositivas y video
 
