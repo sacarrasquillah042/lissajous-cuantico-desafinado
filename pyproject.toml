@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lissajous-q"
+version = "0.1.0"
+description = "Figuras de Lissajous cuánticas en un oscilador desafinado (Mecánica Cuántica Avanzada 2026-II, UD)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

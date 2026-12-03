@@ -1,0 +1,374 @@
+% =====================================================================
+%  Guion de la exposición (25 minutos)
+%  Póster: Figuras de Lissajous cuánticas: Oscilador desafinado
+%  Mecánica Cuántica Avanzada 2026-II - Universidad Distrital
+%  Compila con pdfLaTeX (compilador por defecto de Overleaf)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=violet!70!black]{hyperref}
+
+\definecolor{morado}{RGB}{90,35,140}
+\definecolor{azul}{HTML}{1D4ED8}
+\definecolor{gris}{HTML}{4B5563}
+\definecolor{fondosergio}{HTML}{EFF6FF}
+\definecolor{fondocamila}{HTML}{F5F0FA}
+\definecolor{rojo}{HTML}{B91C1C}
+\definecolor{fondorojo}{HTML}{FEF2F2}
+
+% Bloques de cada expositor: \begin{camila}{tiempo}{titulo}
+\newtcolorbox{camila}[2]{enhanced,breakable,colback=fondocamila,colframe=morado,
+  fonttitle=\bfseries,title={#1 \hfill Camila --- #2}}
+\newtcolorbox{sergio}[2]{enhanced,breakable,colback=fondosergio,colframe=azul,
+  fonttitle=\bfseries,title={#1 \hfill Sergio --- #2}}
+\newtcolorbox{ojo}{enhanced,breakable,colback=fondorojo,colframe=rojo,
+  fonttitle=\bfseries,title={Ojo}}
+
+% Indicación de escena (señalar, pausa, etc.)
+\newcommand{\accion}[1]{\par{\color{gris}\small\itshape [#1]}\par}
+
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\deff}{\delta_{\mathrm{ef}}}
+\newcommand{\Tprec}{T_{\mathrm{prec}}}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{5pt}
+
+\title{\textbf{Guion de la exposición}\\[4pt]
+\large Figuras de Lissajous cuánticas: Oscilador desafinado}
+\author{Sergio A. Carrasquilla H. \quad y \quad Camila Pérez A.\\
+Mecánica Cuántica Avanzada 2026-II -- Prof. John Hernán Díaz Forero}
+\date{25 minutos: 3 de artículo, 10 de gap, 10 de propuesta y 2 de cierre}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\section*{Reparto del tiempo}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l l X l@{}}
+\toprule
+\textbf{Minuto} & \textbf{Quién} & \textbf{Qué se presenta} & \textbf{Parte}\\
+\midrule
+0:00 -- 3:00 & Camila & Bloques 1, 2 y 3: Lissajous clásico, proyección, resultado del artículo & Artículo (3)\\
+3:00 -- 5:30 & Camila & Formulación cuántica y revisión crítica & Gap (10)\\
+5:30 -- 13:00 & Sergio & Bloque 4 (gap) y bloque 5 (la figura precesa) & \\
+13:00 -- 17:00 & Camila & Pregunta científica y bloque 6 (método) & Propuesta (10)\\
+17:00 -- 21:00 & Sergio & Bloque 7 (tolerancia y sensor) & \\
+21:00 -- 23:00 & Camila & Bloque 8 (comparación), artículo propuesto y límites & \\
+23:00 -- 25:00 & Sergio & Conclusiones y reflexión & Cierre (2)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Reglas para los dos:}
+\begin{itemize}
+\item No leer el póster: \textbf{señalar} el bloque o la figura y explicarla con sus palabras.
+\item Decir siempre \emph{``proponemos''} para la red neuronal y las métricas: son la propuesta, no resultados terminados.
+\item Lo que sí es nuestro y está hecho: la reproducción de las figuras, la derivación de la precesión y los cálculos preliminares de tolerancia y Fisher.
+\item El texto de cada bloque es una guía, no hay que memorizarlo palabra por palabra. Lo importante son las frases en \textbf{negrita}.
+\end{itemize}
+
+\newpage
+% =====================================================================
+\section{Artículo base (0:00 -- 3:00)}
+
+\begin{camila}{0:00 -- 3:00}{Bloques 1, 2 y 3}
+Buenos días. Somos Camila Pérez y Sergio Carrasquilla, y nuestro trabajo se llama \emph{Figuras de
+Lissajous cuánticas: oscilador desafinado}. Partimos de la tesis de maestría de Errico Russo, publicada
+en arXiv en 2024.
+
+\accion{Señalar la Figura 1}
+
+Empecemos por lo clásico. Si una partícula oscila al mismo tiempo en $x$ y en $y$, con frecuencias
+$\omega_x=q\,\omega_0$ y $\omega_y=p\,\omega_0$, dibuja una \textbf{figura de Lissajous}. En la primera fila
+las dos frecuencias son iguales, el caso 1:1; en la segunda, la frecuencia en $x$ es el doble, el caso 1:2.
+Lo que cambia de un panel a otro es la fase $\phi$, es decir, \textbf{el retraso entre la oscilación en
+$x$ y la oscilación en $y$}: sin retraso sale una recta, con un cuarto de ciclo de retraso sale un círculo.
+
+\accion{Señalar el bloque 2}
+
+En mecánica cuántica la energía del oscilador viene en paquetes: un cuanto en $x$ cuesta $q\hbar\omega_0$
+y uno en $y$, $p\hbar\omega_0$. Entonces hay varias maneras de repartir los cuantos con la misma energía
+total: los estados $\ket{pK,\,q(N-K)}$. Son $N+1$ estados con la misma energía, \textbf{un nivel
+degenerado}.
+
+El estado más parecido a una partícula clásica es el \textbf{estado coherente}: una manchita gaussiana que
+recorre la curva. La idea de Russo es \textbf{filtrarlo}: quedarse solo con las componentes de un nivel de
+energía.
+
+\accion{Señalar la Figura 2}
+
+Cada punto es un estado con un número fijo de cuantos en $x$ y en $y$. El estado coherente tiene peso en
+muchos de ellos, en gris. El filtro deja solo los que están sobre una recta de energía constante, en rojo.
+Como todos tienen la misma energía, la evolución es solo una fase global: \textbf{el estado resultante no
+cambia en el tiempo}.
+
+\accion{Señalar la Figura 3}
+
+Y este es el resultado del artículo, que reprodujimos nosotros. \textbf{La probabilidad queda dibujada
+sobre toda la curva clásica}, la línea punteada. Con $\phi=0$ aparecen franjas de interferencia y la
+corriente de probabilidad es cero: es como una onda estacionaria, porque clásicamente la partícula va y
+viene por la misma línea. Con $\phi=\pi/2$ sale un anillo sin franjas y la probabilidad circula: es un
+\textbf{vórtice}.
+
+\accion{Señalar las viñetas arriba de la columna 2}
+
+Russo muestra además que en el caso isótropo estos estados son estados coherentes SU(2), y que en el
+anisótropo no lo son, porque el Hamiltoniano tiene un término que rompe la simetría de rotación.
+\end{camila}
+
+% =====================================================================
+\section{El gap (3:00 -- 13:00)}
+
+\begin{camila}{3:00 -- 5:30}{Formulación cuántica y revisión crítica}
+\accion{Señalar el bloque ``Formulación cuántica del problema''}
+
+Antes de pasar al vacío de conocimiento, dejamos claro cuál es el problema cuántico. El espacio de Hilbert
+es $L^2(\mathbb R^2)$: una partícula sin espín en el plano, en un sistema cerrado. El Hamiltoniano es el del
+oscilador armónico en dos dimensiones; no depende del tiempo y es autoadjunto, así que la evolución es
+unitaria. Lo que se mide es la posición, y por la regla de Born la densidad de probabilidad es
+$|\Psi|^2$. El régimen es no relativista.
+
+La acción típica es del orden de $2\pi Npq$ veces $\hbar$: \textbf{el número de cuantos $N$ es el parámetro
+semiclásico}. Con $N$ grande la figura se parece más a la curva clásica, pero las franjas de interferencia
+siguen ahí, y por eso hace falta la mecánica cuántica.
+
+En cuanto a la preparación, el modelo idealizado es preparar el estado coherente y medir la energía: si sale
+el valor del nivel, por la regla de Lüders el estado queda proyectado.
+
+\accion{Señalar el bloque ``Revisión crítica''}
+
+Ahora, la revisión crítica. Como antecedente, Chen y Huang relacionaron en 2003 los vórtices de estos
+estados con las órbitas clásicas, y trabajos posteriores, citados en la tesis, los llamaron ``SU(2)
+generalizados''; Russo refuta ese nombre para el caso anisótropo.
+
+Sobre la tesis en sí: no tiene revisión por pares, no reporta el número de cuantos de sus figuras, y sus
+conclusiones son visuales, sin medidas numéricas. Pero lo más importante es lo último:
+\textbf{toda la construcción supone que la degeneración es exacta}, y eso nunca se cuestiona. Sergio va a
+explicar por qué eso es un problema.
+\end{camila}
+
+\begin{sergio}{5:30 -- 8:00}{Bloque 4: el gap}
+\accion{Señalar el bloque 4}
+
+Las figuras de Lissajous cuánticas son estacionarias porque todas sus componentes tienen \emph{exactamente}
+la misma energía. Y eso solo pasa si la razón entre las frecuencias es exactamente $q/p$. Pero en un
+sistema real, un ion atrapado, un electrón en un punto cuántico o un láser, \textbf{la razón nunca es
+exacta}: siempre hay un error de calibración.
+
+Entonces, nuestro vacío de conocimiento es este: \textbf{el artículo no estudia qué les pasa a estas
+figuras cuando el oscilador está desafinado, ni cuánta desafinación toleran}.
+
+Esto importa por tres razones. Primero, es el paso que falta hacia el laboratorio: sin saber la tolerancia
+no se puede diseñar un experimento, y el propio autor dice al final que llevar estos estados al
+laboratorio sería fundamental. Segundo, el autor muestra el caso clásico casi conmensurable, pero no su
+versión cuántica: la correspondencia clásico--cuántica queda incompleta. Y tercero, si la figura reacciona
+a la desafinación, podríamos usarla para medirla.
+\end{sergio}
+
+\begin{sergio}{8:00 -- 13:00}{Bloque 5: la figura precesa}
+\accion{Señalar el bloque 5, primera ecuación}
+
+Así que desafinamos las frecuencias: $\omega_x=q\omega_0+\delta_x$ y $\omega_y=p\omega_0+\delta_y$.
+Calculamos la energía de cada componente. Los términos con $\omega_0$ se cancelan, como antes, y lo que
+sobrevive es un término \textbf{lineal en $K$}: $E_K=E_0+\hbar\,\deff\,K$. Aquí $\deff=p\delta_x-q\delta_y$
+es la \textbf{desafinación efectiva}, y mide el error en la \emph{razón} de frecuencias: si las dos se
+desvían en la misma proporción, $\deff$ es cero y no pasa nada.
+
+\accion{Señalar la segunda ecuación}
+
+Ahora, cada componente evoluciona con su fase $e^{-iE_Kt/\hbar}$. Como la energía extra es lineal en $K$,
+ese factor se puede escribir como una potencia $K$-ésima y meterse dentro del parámetro $\xi$ de la figura.
+Es decir: \textbf{el estado en cualquier instante sigue siendo exactamente una figura de Lissajous}, con el
+parámetro girando, $\xi(t)=\xi\,e^{-i\deff t}$.
+
+\accion{Señalar la ecuación recuadrada}
+
+Traducido a la fase de la figura: $\phi(t)=\phi_0+\deff\,t/q$. La fase avanza a ritmo constante, así que la
+figura \textbf{precesa}: va recorriendo todas sus formas y vuelve a la inicial después de un período de
+precesión, $\Tprec=2\pi/|\deff|$.
+
+Lo interesante es que \textbf{el oscilador clásico casi afinado cumple exactamente la misma ley}. Es como
+dos columpios con frecuencias un poquito distintas: uno le va sacando ventaja al otro, el retraso crece, y la
+figura pasa de recta a elipse, a círculo, y vuelve. Es lo mismo que se ve en un osciloscopio cuando las
+frecuencias no están bien ajustadas.
+
+\accion{Señalar la Figura 4}
+
+Aquí está. Caso 1:1, con 10 cuantos y una desafinación del 1\,\%. El período de precesión es de 100
+oscilaciones, y cada columna está separada por un octavo de ese período. Arriba está la densidad cuántica,
+calculada con las energías exactas, sin usar la fórmula. Abajo, un ciclo de la trayectoria clásica en el
+mismo instante. \textbf{Tienen la misma forma en cada momento}: recta con franjas, elipse, anillo sin
+franjas, elipse al otro lado y recta al revés. Las franjas aparecen y desaparecen solas.
+
+Comparamos el estado evolucionado con la predicción en los casos 1:1, 1:2 y 2:3, y coinciden hasta
+$10^{-16}$, que es el error de redondeo. Como la identidad es exacta, eso confirma que el código está bien.
+
+En resumen: \textbf{con desafinación, la figura no se destruye; precesa, igual que la clásica}. Eso
+responde la primera parte de nuestra pregunta. Camila presenta cómo proponemos responder el resto.
+\end{sergio}
+
+% =====================================================================
+\section{La propuesta (13:00 -- 23:00)}
+
+\begin{camila}{13:00 -- 17:00}{Pregunta científica y bloque 6}
+\accion{Señalar el recuadro de la pregunta científica}
+
+Nuestra pregunta científica es: \textbf{¿cómo evoluciona una figura de Lissajous cuántica en un oscilador
+ligeramente desafinado, cuánta desafinación tolera su observación, y puede usarse la propia figura para
+medirla?} La primera parte ya la respondimos: precesa. Las otras dos son la propuesta.
+
+\accion{Señalar el diagrama del bloque 6, de izquierda a derecha}
+
+El método tiene tres pasos.
+
+La \textbf{entrada} son los parámetros: la razón $p\!:\!q$, el número de cuantos $N$, la fase inicial, las
+desafinaciones y $M$, el número de detecciones de posición que simulamos en cada imagen.
+
+El \textbf{simulador} construye el estado en la base de estados de Fock y lo evoluciona con las energías
+exactas. Ya está validado: la norma se conserva, la divergencia de la corriente es cero, converge al
+refinar la malla y coincide con la fórmula.
+
+Con el simulador hacemos dos cosas. Por un lado, calculamos \textbf{métricas}: una distancia entre
+figuras, la fidelidad y la información de Fisher, para cuantificar lo que el artículo solo describe
+mirando. Por otro lado, generamos \textbf{fotos ruidosas}: en un experimento no se ve la densidad
+completa, se ven detecciones sueltas de la partícula. Simulamos esas detecciones, armamos imágenes, y
+\textbf{proponemos entrenar una red neuronal} que estime la fase de la figura en varios instantes. De la
+pendiente de la fase en el tiempo sale la desafinación.
+
+La \textbf{salida} son dos cosas: la máxima desafinación que se puede tolerar para ver la figura durante un
+tiempo dado, y el error con que la red estima la desafinación, comparado con el mínimo teórico, la cota de
+Cramér--Rao.
+\end{camila}
+
+\begin{sergio}{17:00 -- 21:00}{Bloque 7: tolerancia y sensor}
+\accion{Señalar la definición de $D$}
+
+Para decir cuándo ``se nota'' que la figura cambió necesitamos un número. Usamos la distancia entre dos
+densidades, $D$, que va de 0 a 1. Tiene una interpretación directa: con una sola detección de posición, la
+probabilidad de adivinar cuál de las dos figuras teníamos es $\tfrac12(1+D)$. Tomamos como umbral
+$D=0.2$, que corresponde a acertar el 60\,\% de las veces.
+
+\accion{Señalar el panel izquierdo de la Figura 5}
+
+En el panel izquierdo está el giro de fase tolerable en función del número de cuantos, en escala
+logarítmica. Los puntos caen sobre una recta de pendiente cercana a $-1/2$: \textbf{la tolerancia baja
+aproximadamente como $N^{-1/2}$}. Es un resultado numérico, en el rango de 5 a 40 cuantos. La razón física
+es que con más cuantos la figura tiene franjas más finas, y un giro pequeño basta para cambiarla.
+
+Los puntos azules parten del estado estático y toleran más: por simetría, cerca de $\phi=0$ la densidad
+cambia muy poco al girar.
+
+Como la fase avanza a ritmo $\deff/q$, esto da un criterio: $|\deff|\lesssim q\,\Delta\phi_{\rm tol}/T_{\rm
+obs}$. Por ejemplo, con 10 cuantos y 1000 oscilaciones de observación, la razón de frecuencias tiene que
+ser correcta en unas 6 partes en cien mil.
+
+\accion{Señalar el panel derecho de la Figura 5}
+
+El panel derecho muestra lo mismo desde el otro lado: la información de Fisher, que mide cuánto dice cada
+detección sobre la fase. La línea negra es el máximo que permite la mecánica cuántica, y los puntos rojos lo
+que da medir la posición: alrededor del 58\,\% del máximo, y \textbf{crece proporcional a $N$}.
+
+Entonces: \textbf{más cuantos hacen la figura más frágil, pero la convierten en mejor sensor}. Es la misma
+sensibilidad vista desde dos lados. Con esa información sabemos cuál es el mejor error posible, y contra
+eso proponemos comparar la red neuronal.
+\end{sergio}
+
+\begin{camila}{21:00 -- 23:00}{Bloque 8, artículo propuesto y límites}
+\accion{Señalar la tabla del bloque 8, fila por fila}
+
+En resumen, frente al artículo: Russo supone una afinación exacta y nosotros la variamos; en su caso la
+dinámica es trivial y en el nuestro hay una precesión exacta; él compara lo clásico y lo cuántico solo en el
+caso exacto y nosotros también en el casi afinado; él describe las franjas mirando y nosotros proponemos
+medirlas con números; y donde él deja pendiente el laboratorio, nosotros damos una tolerancia y un método
+para estimar la desafinación.
+
+Lo proyectamos como un artículo para \emph{Physica Scripta}, o con un enfoque más didáctico para el
+\emph{American Journal of Physics} o la \emph{Revista Mexicana de Física}.
+
+Es realizable en el semestre: todo vive en una base de dimensión $N+1$ y corre en un computador portátil.
+
+Y tiene límites que dejamos fuera a propósito: no incluimos anarmonicidad, que sí deformaría la figura, ni
+decoherencia, que exigiría tratar el sistema como abierto. Tampoco resolvemos cómo preparar el estado en el
+laboratorio.
+\end{camila}
+
+% =====================================================================
+\section{Cierre (23:00 -- 25:00)}
+
+\begin{sergio}{23:00 -- 25:00}{Conclusiones}
+\accion{Señalar el bloque de conclusiones}
+
+Para cerrar, tres ideas.
+
+Primera: \textbf{en un oscilador desafinado, la figura de Lissajous cuántica no se destruye; precesa}, al
+mismo ritmo que la curva clásica. Eso es exacto.
+
+Segunda: \textbf{con más cuantos la figura es más clásica, pero más frágil}: la tolerancia baja
+aproximadamente como $N^{-1/2}$.
+
+Tercera: esa misma sensibilidad \textbf{la convierte en un sensor} de la desafinación.
+
+Como reflexión: un supuesto que parecía solo técnico, que la razón de frecuencias sea exacta, escondía
+física nueva, y es justo el que hay que entender para llevar estos estados al laboratorio.
+
+En el código QR están el artículo y nuestras notas. Muchas gracias; quedamos atentos a sus preguntas.
+\end{sergio}
+
+% =====================================================================
+\section*{Si vamos atrasados}
+
+\begin{itemize}
+\item \textbf{En el minuto 5:30 ya deberían haber terminado la revisión crítica.} Si no, en la
+formulación cuántica decir solo el espacio de Hilbert, el Hamiltoniano y la regla de Born.
+\item \textbf{En el minuto 13 Sergio debe haber terminado la Figura 4.} Si va atrasado, saltar el
+párrafo de los columpios y el del $10^{-16}$.
+\item \textbf{En el bloque 7}, si falta tiempo, omitir el ejemplo de las 6 partes en cien mil.
+\item \textbf{El cierre no se recorta}: siempre decir las tres conclusiones.
+\end{itemize}
+
+\section*{Frases puente (para pasar la palabra)}
+
+\begin{itemize}
+\item Camila $\to$ Sergio (5:30): ``Sergio va a explicar por qué eso es un problema.''
+\item Sergio $\to$ Camila (13:00): ``Eso responde la primera parte de nuestra pregunta. Camila presenta
+cómo proponemos responder el resto.''
+\item Camila $\to$ Sergio (17:00): ``Sergio muestra los primeros resultados de esa propuesta.''
+\item Sergio $\to$ Camila (21:00): ``Camila resume cómo se compara esto con el artículo.''
+\item Camila $\to$ Sergio (23:00): ``Sergio cierra con las conclusiones.''
+\end{itemize}
+
+\section*{Respuestas cortas a las preguntas más probables}
+
+\begin{ojo}
+\begin{enumerate}
+\item \textbf{¿Por qué el estado proyectado no cambia en el tiempo?} Porque todas sus componentes tienen
+la misma energía; la evolución es una fase global, que no se observa.
+\item \textbf{Si ya no es estacionario, ¿no se pierde la figura?} No: la energía extra es lineal en $K$,
+así que solo gira el parámetro $\xi$. En cada instante es una figura de Lissajous perfecta, con otra fase.
+\item \textbf{¿La corriente de probabilidad se puede medir?} No directamente; por eso nuestras métricas
+usan solo la densidad, que sí se mide con detecciones de posición.
+\item \textbf{¿Por qué $D=0.2$?} Es una elección de umbral; la tendencia con $N$ no depende de él.
+\item \textbf{¿La red neuronal ya está entrenada?} No, es la propuesta. Lo que está hecho es el
+simulador, las figuras y los cálculos preliminares.
+\item \textbf{¿Y si la desafinación cambia al azar?} Cada repetición tendría otra fase y al promediar la
+figura se borronearía. Es una extensión natural; nosotros estudiamos la desafinación fija.
+\item \textbf{¿Qué significa ``casi conmensurable''?} Que la razón de frecuencias está muy cerca de una
+razón sencilla de enteros pequeños, como 1:2, sin ser exactamente esa.
+\end{enumerate}
+\end{ojo}
+
+\end{document}

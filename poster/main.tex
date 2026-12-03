@@ -1,0 +1,405 @@
+% Gemini theme
+% See: https://rev.cs.uchicago.edu/k4rtik/gemini-uccs
+% A fork of https://github.com/anishathalye/gemini
+%
+% Contenido: ¿Cuánto tolera una figura de Lissajous cuántica un oscilador
+% desafinado?  -  Mecánica Cuántica Avanzada 2026-II, Universidad Distrital
+%
+% COMPILAR EN OVERLEAF CON XeLaTeX:  Menú -> Compiler -> XeLaTeX
+% (o crear un archivo latexmkrc con:  $pdflatex = 'xelatex %O %S';)
+
+\documentclass[final]{beamer}
+
+% ====================
+% Packages
+% ====================
+\usepackage{amsfonts}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[size=custom,width=120,height=72,scale=0.88]{beamerposter}
+\geometry{paperwidth=42in,paperheight=32.5in}
+\usetheme{gemini}
+\usecolortheme{ucfazul}   % azul. Para morado: \usecolortheme{ucfmorado}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{amsmath,amssymb}
+
+% Español (ini de babel: no activa atajos que choquen con TikZ)
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+\setlocalecaption{spanish}{table}{Tabla}
+
+% ====================
+% Lengths
+% ====================
+
+% If you have N columns, choose \sepwidth and \colwidth such that
+% (N+1)*\sepwidth + N*\colwidth = \paperwidth
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.025\paperwidth}
+\setlength{\colwidth}{0.3\paperwidth}
+
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% ====================
+% Macros
+% ====================
+
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\deff}{\delta_{\mathrm{ef}}}
+\newcommand{\Tprec}{T_{\mathrm{prec}}}
+
+% ====================
+% Title
+% ====================
+
+\title{¿Cuánto tolera una figura de Lissajous cuántica un oscilador desafinado?}
+
+\author{Sergio Carrasquilla \and [Nombre del compañero]}
+
+\institute[UD]{\textit{Programa de Física, Facultad de Ciencias Matemáticas y Naturales,
+Universidad Distrital Francisco José de Caldas} \samelineand
+Tutor: Prof.\ John Hernán Díaz Forero}
+
+% ====================
+% Footer (optional)
+% ====================
+
+\footercontent{
+  \href{https://arxiv.org/abs/2405.12291}{Artículo base: E.\,J.~Russo, arXiv:2405.12291} \hfill
+  Mecánica Cuántica Avanzada 2026-II \hfill
+  \href{mailto:sacarrasquillah@udistrital.edu.co}{sacarrasquillah@udistrital.edu.co}}
+% (can be left out to remove footer)
+
+% ====================
+% Body
+% ====================
+
+\begin{document}
+
+% Logos en las esquinas del encabezado. Subir las imágenes a la carpeta logos/
+% y quitar el % del inicio de las líneas de este bloque.
+%\addtobeamertemplate{headline}{}
+%{
+%    \begin{tikzpicture}[remember picture,overlay]
+%      \node [anchor=north west, inner sep=3cm] at ([xshift=0.0cm,yshift=3cm]current page.north west)
+%      {\includegraphics[height=8.5cm]{logos/logo_izquierdo.png}};
+%      \node [anchor=north east, inner sep=3cm] at ([xshift=0.0cm,yshift=3cm]current page.north east)
+%      {\includegraphics[height=8.5cm]{logos/logo_derecho.png}};
+%    \end{tikzpicture}
+%}
+
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+% =====================================================================
+% COLUMNA 1: EL ARTÍCULO BASE (3 min)
+% =====================================================================
+\begin{column}{\colwidth}
+
+  \begin{block}{1. Introducción}
+
+    \begin{columns}[T]
+      \begin{column}{0.56\linewidth}
+    Cuando una partícula oscila en dos direcciones con frecuencias en razón
+    entera dibuja una \textbf{figura de Lissajous}. Russo (2024) mostró que en
+    mecánica cuántica existe una versión \emph{estacionaria} de estas figuras:
+    al filtrar un estado coherente y quedarse solo con las componentes de una
+    misma energía, la probabilidad queda dibujada sobre toda la curva clásica,
+    con franjas de interferencia y vórtices de probabilidad. Esta construcción
+    descansa en que el oscilador esté \textbf{perfectamente afinado}: que la
+    razón entre sus frecuencias sea exactamente racional, algo que ningún
+    sistema real cumple. Estudiamos qué ocurre cuando esa afinación falla.
+    Mostramos que la figura cuántica no se destruye: gira entre formas de
+    Lissajous al mismo ritmo que su análoga clásica. Proponemos cuantificar
+    cuánta desafinación tolera su observación y usar la propia figura, con
+    ayuda de una red neuronal, para medirla.
+      \end{column}
+      \begin{column}{0.42\linewidth}
+        \begin{figure}
+          \centering
+          \includegraphics[width=\linewidth]{figuras/poster_clasico.pdf}
+          \caption{Lissajous clásico: $x=A\cos(\omega_x t)$, $y=B\cos(\omega_y t-\phi)$,
+          con $\omega_x=q\,\omega_0$, $\omega_y=p\,\omega_0$.}
+        \end{figure}
+      \end{column}
+    \end{columns}
+
+  \end{block}
+
+  \begin{block}{2. Artículo base: proyectar un estado coherente}
+
+    Un cuanto en $x$ cuesta $q\hbar\omega_0$ y uno en $y$, $p\hbar\omega_0$.
+    Los $N+1$ estados $\ket{pK,\,q(N-K)}$ tienen \textbf{la misma energía}. El
+    estado coherente $\ket{\alpha,\beta}$ se proyecta sobre ese nivel:
+    \begin{gather*}
+      \ket{\Psi_N}=\mathcal N\sum_{K=0}^{N}
+      \left[\frac{(qN)!}{(pK)!\,(q(N-K))!}\right]^{1/2}\!\xi^K\,\ket{pK,q(N-K)},\\
+      \xi=\alpha^p/\beta^q=|\xi|\,e^{-iq\phi}.
+    \end{gather*}
+    Todas las componentes tienen la misma energía: la evolución es una fase
+    global y \textbf{el estado es estacionario}.
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.4\linewidth]{figuras/poster_filtro.pdf}
+      \caption{La proyección como filtro: sobreviven solo los estados de una
+      línea de energía constante (rojo).}
+    \end{figure}
+
+  \end{block}
+
+  \begin{block}{3. Resultado del artículo}
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.6\linewidth]{figuras/poster_resultado_articulo.pdf}
+      \caption{Reproducción propia. La densidad se dibuja sobre la curva clásica
+      (punteada). Abajo: corriente de probabilidad $\mathbf J$.}
+    \end{figure}
+
+    \begin{itemize}
+      \item \textbf{Estático} ($\mathbf J=0$): franjas nítidas.
+      \textbf{Vórtice} ($\mathbf J\neq0$, $\nabla\!\cdot\mathbf J=0$): la
+      probabilidad circula y las franjas desaparecen.
+      \item Isótropo: estado coherente SU(2). Anisótropo: no, porque
+      $\hat H\supset(q-p)\hat J_3$ rompe la simetría de rotación.
+      \item Razones no coprimas (2:4): superposición de estados fundamentales
+      con fases que son raíces de la unidad.
+    \end{itemize}
+
+  \end{block}
+
+  \begin{block}{Formulación cuántica del problema}
+
+    \begin{itemize}
+      \item $\mathcal H=L^2(\mathbb R^2)$: una partícula sin espín, sistema cerrado.
+      \item $\hat H=\sum_{i=x,y}\hbar\omega_i(\hat n_i+\tfrac12)$, independiente del tiempo.
+      \item Se mide la posición: $\rho=|\Psi|^2$ (regla de Born).
+      \item No relativista; $S/\hbar\sim2\pi Npq$, con $N$ el parámetro semiclásico.
+    \end{itemize}
+
+  \end{block}
+
+\end{column}
+
+\separatorcolumn
+
+% =====================================================================
+% COLUMNA 2: CRÍTICA, GAP Y NUESTRO RESULTADO (10 min)
+% =====================================================================
+\begin{column}{\colwidth}
+
+  \begin{block}{Revisión crítica}
+
+    \begin{itemize}
+      \item Tesis de maestría en arXiv, sin revisión por pares.
+      \item No reporta el número de cuantos $N$ de sus figuras.
+      \item Sus conclusiones son visuales: no define medidas numéricas.
+      \item \textbf{Supone una degeneración exacta y nunca la cuestiona},
+      aunque muestra el caso clásico casi afinado y pide llevar los estados al
+      laboratorio.
+    \end{itemize}
+
+  \end{block}
+
+  \begin{alertblock}{4. El vacío de conocimiento}
+
+    \begin{center}
+      \textbf{Las figuras de Lissajous cuánticas son estacionarias solo si el
+      oscilador está perfectamente afinado. En un sistema real la afinación nunca
+      es exacta, y el artículo no estudia qué les pasa entonces ni cuánta
+      desafinación toleran.}
+    \end{center}
+
+    \begin{itemize}
+      \item Es el paso que falta hacia el laboratorio: sin tolerancia no se puede
+      diseñar un experimento.
+      \item Completa la correspondencia clásico--cuántica para el caso casi afinado.
+      \item La figura puede servir para medir la desafinación.
+    \end{itemize}
+
+  \end{alertblock}
+
+  \begin{block}{5. Resultado: la figura precesa}
+
+    Con $\omega_x=q\omega_0+\delta_x$, $\omega_y=p\omega_0+\delta_y$, los términos
+    en $\omega_0$ se cancelan y queda un término \textbf{lineal en $K$}:
+    \begin{equation*}
+      E_K=E_0+\hbar\,\deff\,K,\qquad \deff=p\,\delta_x-q\,\delta_y .
+    \end{equation*}
+    Por eso la evolución solo gira el parámetro de la figura:
+    \begin{equation*}
+      c_K\,\xi^K e^{-iE_Kt/\hbar}=e^{-iE_0t/\hbar}\,c_K\big(\xi\,e^{-i\deff t}\big)^K ,
+    \end{equation*}
+    y el estado sigue siendo \textbf{exactamente} una figura de Lissajous, con
+    \begin{equation*}
+      \boxed{\;\phi(t)=\phi_0+\frac{\deff}{q}\,t\;},\qquad \Tprec=\frac{2\pi}{|\deff|}.
+    \end{equation*}
+    El oscilador clásico casi afinado cumple \textbf{la misma ley}.
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.9\linewidth]{figuras/poster_precesion.pdf}
+      \caption{1:1 con $\deff=0.01\,\omega_0$: evolución cuántica exacta (arriba) y
+      un ciclo clásico en el mismo instante (abajo). Verificado a $10^{-16}$ en 1:1,
+      1:2 y 2:3.}
+    \end{figure}
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.72\linewidth]{figuras/poster_fidelidad.pdf}
+      \caption{La fidelidad con el estado inicial cae y revive en $\Tprec$; con la
+      familia de Lissajous vale siempre 1: \textbf{el estado se aleja, pero no se
+      destruye}.}
+    \end{figure}
+
+  \end{block}
+
+  \begin{alertblock}{Pregunta científica}
+
+    \begin{center}
+      \textbf{¿Cómo evoluciona una figura de Lissajous cuántica en un oscilador
+      ligeramente desafinado, cuánta desafinación tolera su observación, y puede
+      usarse la propia figura para medirla?}
+    \end{center}
+
+  \end{alertblock}
+
+\end{column}
+
+\separatorcolumn
+
+% =====================================================================
+% COLUMNA 3: LA PROPUESTA, CIERRE Y REFERENCIAS (10 + 2 min)
+% =====================================================================
+\begin{column}{\colwidth}
+
+  \begin{block}{6. Método propuesto}
+
+    \begin{figure}
+      \centering
+      \begin{tikzpicture}[
+        caja/.style={draw,rounded corners=6pt,align=center,minimum height=3.0cm,
+          inner sep=7pt,line width=1.5pt,font=\small},
+        flecha/.style={-{Stealth[length=6mm]},line width=2pt}]
+        \node[caja,fill=white,text width=4.4cm] (in)
+          {\textbf{Entrada}\\ $p,q,N,\phi_0$\\ $\delta_x,\delta_y$, $M$};
+        \node[caja,fill=white,text width=4.6cm,right=1.2cm of in] (sim)
+          {\textbf{Simulador}\\ base de Fock\\ evolución exacta};
+        \node[caja,fill=white,text width=6.4cm,right=1.2cm of sim,yshift=2.2cm] (met)
+          {\textbf{Métricas}\\ distancia $D$, fidelidad,\\ información de Fisher};
+        \node[caja,fill=white,text width=6.4cm,right=1.2cm of sim,yshift=-2.2cm] (cnn)
+          {\textbf{Fotos ruidosas}\\ $\to$ \textbf{red neuronal}\\ estima $\phi(t)$ y $\deff$};
+        \node[caja,fill=white,text width=19.4cm,minimum height=2.0cm,
+          below=1.3cm of cnn.south east,anchor=north east] (out)
+          {\textbf{Salida:} tolerancia $\delta_{\max}(N,T_{\rm obs})$ y error al
+          estimar $\deff$ frente a la cota de Cramér--Rao};
+        \draw[flecha] (in) -- (sim);
+        \draw[flecha] (sim.east) -- ++(0.6,0) |- (met.west);
+        \draw[flecha] (sim.east) -- ++(0.6,0) |- (cnn.west);
+        \draw[flecha] (cnn.south) -- (cnn.south |- out.north);
+        \draw[flecha] (met.east) -- ++(0.8,0) |- (out.east);
+      \end{tikzpicture}
+    \end{figure}
+
+  \end{block}
+
+  \begin{block}{7. Tolerancia y sensor: resultados preliminares}
+
+    Distancia entre figuras: $D=\tfrac12\int|\rho_1-\rho_2|\in[0,1]$ (con una
+    detección, se distinguen con probabilidad $\tfrac12(1+D)$). Con $D=0.2$:
+    \begin{equation*}
+      \Delta\phi_{\rm tol}\propto N^{-1/2},\qquad
+      |\deff|\lesssim\frac{q\,\Delta\phi_{\rm tol}(N)}{T_{\rm obs}} .
+    \end{equation*}
+    Ejemplo: 1:1, $N=10$, 1000 períodos $\Rightarrow$ razón de frecuencias
+    correcta en $\sim6\times10^{-5}$. Como sensor: información de Fisher
+    $\mathcal F_\phi=\int(\partial_\phi\rho)^2/\rho$ y cota de Cramér--Rao
+    $\Delta\deff\ge q/(t\sqrt{M\mathcal F_\phi})$.
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=0.8\linewidth]{figuras/poster_tolerancia_fisher.pdf}
+      \caption{Más cuantos: figura más frágil, pero mejor sensor. La red neuronal
+      se entrena con imágenes simuladas de $M$ detecciones de posición.}
+    \end{figure}
+
+
+  \end{block}
+
+  \begin{block}{8. Comparación con el enfoque original}
+
+    \begin{table}
+      \centering
+      \small
+      \begin{tabular}{@{}>{\raggedright}p{0.24\linewidth}>{\raggedright}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}@{}}
+        \toprule
+         & \textbf{Russo (2024)} & \textbf{Propuesta}\\
+        \midrule
+        Afinación & Exacta, supuesta & Desafinación controlada\\
+        Dinámica & Trivial & Precesión exacta\\
+        Clásico--cuántico & Solo caso exacto & También casi afinado\\
+        Franjas & Descripción visual & $D$, fidelidad, Fisher\\
+        Laboratorio & Pendiente & Tolerancia y estimación\\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \heading{Artículo propuesto}
+    \textit{Precession and detuning tolerance of quantum Lissajous states in
+    near-commensurate oscillators.} Revista: Physica Scripta (IOP); alternativa
+    didáctica: Am.~J.~Phys.\ o Rev.~Mex.~Fís.
+
+  \end{block}
+
+  \begin{alertblock}{Conclusiones}
+
+    \begin{enumerate}
+      \item En un oscilador desafinado, la figura cuántica \textbf{no se
+      destruye: precesa} al mismo ritmo $\deff/q$ que la curva clásica.
+      \item Con más cuantos es más clásica pero \textbf{más frágil}:
+      tolerancia $\propto N^{-1/2}$.
+      \item La misma sensibilidad la convierte en un \textbf{sensor} de la
+      desafinación, con información que crece como $N$.
+    \end{enumerate}
+
+  \end{alertblock}
+
+  \begin{block}{Referencias}
+
+    \begin{columns}[T]
+    \begin{column}{0.82\linewidth}
+    \scriptsize
+    \begin{enumerate}
+      \item[{[1]}] E.\,J.~Russo, \emph{Quantum Lissajous figures via projection}, arXiv:2405.12291 (2024).
+      \item[{[2]}] Y.\,F.~Chen, K.\,F.~Huang, J.~Phys.~A \textbf{36}, 7751 (2003). DOI: 10.1088/0305-4470/36/28/305.
+      \item[{[3]}] M.\,S.~Kumar, B.~Dutta-Roy, J.~Phys.~A \textbf{41}, 075306 (2008). arXiv:0710.1199.
+      \item[{[4]}] J.~Moran, V.~Hussin, Quantum Rep.~\textbf{1}, 260 (2019). DOI: 10.3390/quantum1020023.
+      \item[{[5]}] F.\,T.~Arecchi \emph{et al.}, Phys.~Rev.~A \textbf{6}, 2211 (1972). DOI: 10.1103/PhysRevA.6.2211.
+      \item[{[6]}] S.\,L.~Braunstein, C.\,M.~Caves, Phys.~Rev.~Lett.~\textbf{72}, 3439 (1994). DOI: 10.1103/PhysRevLett.72.3439.
+    \end{enumerate}
+    \end{column}
+    \begin{column}{0.16\linewidth}
+      \centering
+      % Código QR (imagen). Para cambiar el enlace, reemplazar figuras/qr.png
+      \includegraphics[width=\linewidth]{figuras/qr.png}\\[0.5ex]
+      {\scriptsize Artículo y notas}
+    \end{column}
+    \end{columns}
+
+  \end{block}
+
+\end{column}
+
+\separatorcolumn
+\end{columns}
+
+\end{frame}
+
+\end{document}

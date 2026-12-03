@@ -1,0 +1,33 @@
+# Entorno virtual y cachés
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Material del curso y borradores (no se publica)
+privado/
+
+# Resultados pesados (los JSON y figuras finales sí se suben)
+resultados/*.pt
+resultados/*.npz
+resultados/datos/
+
+# LaTeX auxiliares
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.nav
+*.snm
+*.xdv
+
+# Sistema
+.DS_Store
+.vscode/

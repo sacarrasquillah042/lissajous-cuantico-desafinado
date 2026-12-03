@@ -1,0 +1,1445 @@
+% =====================================================================
+%  Guía de estudio y exposición
+%  Póster: Figuras de Lissajous cuánticas y desafinación
+%  Mecánica Cuántica Avanzada 2026-II - Universidad Distrital
+%  Compilar en Overleaf con pdfLaTeX (subir también la carpeta figuras/)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul]{hyperref}
+
+% ---------------- Datos del grupo (editar) ----------------
+\newcommand{\IntA}{Sergio Carrasquilla}
+\newcommand{\IntB}{[Nombre del compañero]}
+
+% ---------------- Colores y cajas ----------------
+\definecolor{azul}{HTML}{1D4ED8}
+\definecolor{rojo}{HTML}{B91C1C}
+\definecolor{verde}{HTML}{15803D}
+\definecolor{gris}{HTML}{4B5563}
+\definecolor{fondoazul}{HTML}{EFF6FF}
+\definecolor{fondoverde}{HTML}{F0FDF4}
+\definecolor{fondorojo}{HTML}{FEF2F2}
+\definecolor{fondoamarillo}{HTML}{FFFBEB}
+
+\newtcolorbox{idea}[1][]{enhanced,breakable,colback=fondoazul,colframe=azul,
+  fonttitle=\bfseries,title={Idea clave},#1}
+\newtcolorbox{decir}[1][]{enhanced,breakable,colback=fondoverde,colframe=verde,
+  fonttitle=\bfseries,title={Para decirlo en la exposición},#1}
+\newtcolorbox{cuidado}[1][]{enhanced,breakable,colback=fondorojo,colframe=rojo,
+  fonttitle=\bfseries,title={Cuidado},#1}
+\newtcolorbox{copiar}[1][]{enhanced,breakable,colback=fondoamarillo,colframe=orange!70!black,
+  fonttitle=\bfseries,#1}
+
+% ---------------- Notación ----------------
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\newcommand{\ad}{\hat a^\dagger}
+\newcommand{\Hop}{\hat H}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\deff}{\delta_{\mathrm{ef}}}
+\newcommand{\Tprec}{T_{\mathrm{prec}}}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\textbf{¿Qué le pasa a una figura de Lissajous cuántica\\ cuando el oscilador no está afinado?}\\[6pt]
+\large Guía de estudio y de exposición del póster\\
+Mecánica Cuántica Avanzada 2026-II -- Prof. John Hernán Díaz Forero}
+\author{\IntA \quad y \quad \IntB\\
+Programa de Física, Facultad de Ciencias Matemáticas y Naturales\\
+Universidad Distrital Francisco José de Caldas}
+\date{Artículo base: E.~J.~Russo, \emph{Quantum Lissajous Figures via Projection}, arXiv:2405.12291 (2024)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Esta guía está escrita para dos personas que todavía no han leído el artículo y tienen dos días
+(unas 4 horas por día) para entenderlo y defender un póster. Explica, desde cero y con figuras propias,
+lo que dice el artículo, el vacío de conocimiento (\emph{gap}) que proponemos, el resultado analítico
+que ya tenemos y el trabajo que proponemos para llenarlo. Todo está organizado alrededor de lo que el
+profesor pide en sus instrucciones y en la guía de delimitación. Al final hay un glosario y un banco de
+preguntas con respuestas. Las figuras se generan con el notebook \texttt{lissajous\_cuantico.ipynb}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section*{Cómo usar esta guía: plan de dos días}
+\addcontentsline{toc}{section}{Cómo usar esta guía: plan de dos días}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Bloque} & \textbf{Qué leer y hacer} & \textbf{Tiempo}\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Día 1: entender}}\\
+1 & Sección~\ref{sec:requisitos}: qué pide el profesor. & 20 min\\
+2 & Sección~\ref{sec:poster}: cómo está organizado el póster y quién dice qué. & 30 min\\
+3 & Sección~\ref{sec:fundamentos}: las herramientas cuánticas mínimas. Hacer las cuentas a mano. & 80 min\\
+4 & Sección~\ref{sec:articulo}: lo que dice el artículo. Mirar a la vez las Figs.~1, 2, 5, 15, 16, 23 del PDF original. & 90 min\\
+5 & Sección~\ref{sec:gap}: el gap. Cada uno lo explica en voz alta al otro en 2 minutos. & 20 min\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Día 2: dominar y ensayar}}\\
+6 & Sección~\ref{sec:resultado}: el resultado de la precesión. Rehacer la derivación sin mirar. & 50 min\\
+7 & Sección~\ref{sec:propuesta}: la propuesta, métricas, sensor e IA. & 60 min\\
+8 & Sección~\ref{sec:delimitacion}: la ficha de delimitación de la guía del profesor. & 30 min\\
+9 & Secciones~\ref{sec:articulopropuesto} y~\ref{sec:guion}: artículo propuesto, revista, guion. & 30 min\\
+10 & Sección~\ref{sec:preguntas}: preguntas. Uno pregunta, el otro responde, y luego al revés. & 40 min\\
+11 & Ensayo completo cronometrado (25 min) frente al póster. & 30 min\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+El glosario (Sección~\ref{sec:glosario}) es de consulta: cuando aparezca una palabra que no conozcan, búsquenla ahí.
+
+% =====================================================================
+\section{Qué pide el profesor y dónde se cumple}\label{sec:requisitos}
+
+El profesor dejó tres documentos: \emph{Instrucciones} (cómo es la actividad), \emph{Instrucciones II}
+(qué debe tener el póster) y la \emph{Guía de delimitación} (qué debemos saber del problema cuántico).
+La Tabla~\ref{tab:requisitos} los resume y dice dónde se responde cada punto.
+
+\begin{longtable}{@{}p{0.47\textwidth} p{0.47\textwidth}@{}}
+\caption{Requisitos del profesor y dónde se cumplen.}\label{tab:requisitos}\\
+\toprule
+\textbf{Lo que se pide} & \textbf{Dónde lo cumplimos}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Lo que se pide} & \textbf{Dónde lo cumplimos}\\
+\midrule
+\endhead
+\multicolumn{2}{@{}l}{\emph{Instrucciones (logística)}}\\
+Publicar póster y resumen breve en Teams, a más tardar dos días antes a las 11:59 a.\,m. & Resumen listo para copiar en la Sec.~\ref{sec:textos}.\\
+El resumen debe dejar ver: problema, contexto físico, pregunta científica, orientación. & El resumen de la Sec.~\ref{sec:textos} tiene esas cuatro partes.\\
+Es una \emph{defensa}, no una exposición: contexto, revisión crítica, delimitación, gap, pregunta, propuesta. & Secs.~\ref{sec:articulo} a~\ref{sec:propuesta}; revisión crítica en Sec.~\ref{sec:critica}.\\
+Gap acotado y realizable en el semestre. & Sec.~\ref{sec:acotado} y cronograma en Sec.~\ref{sec:cronograma}.\\
+Soporte cuantitativo: cálculos, reproducciones, simulaciones. & Derivación analítica (Sec.~\ref{sec:resultado}) y notebook con todas las figuras.\\
+Cada compañero hará al menos una pregunta; coevaluación ciega y autoevaluación. & Banco de preguntas en la Sec.~\ref{sec:preguntas}.\\
+Asistencia obligatoria de ambos. & Ambos exponen partes (guion, Sec.~\ref{sec:guion}).\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Instrucciones II (póster, 25 minutos)}}\\
+Título inspirador pero riguroso; autores y afiliación. & Sec.~\ref{sec:textos}. Ojo: el documento dice ``3 integrantes'' pero los grupos son de 2; confirmarlo con el profesor.\\
+Introducción de máximo 150 palabras. & Sec.~\ref{sec:textos} (texto de 140 palabras).\\
+Artículo base: figura o tabla principal y explicación del resultado. & Bloque 2 del póster; Sec.~\ref{sec:resultados}.\\
+Gap: una frase contundente y por qué importa. & Bloque 4; Sec.~\ref{sec:gap}.\\
+Propuesta: gráfico esquemático del método y comparación con el enfoque original. & Bloques 6--8; Fig.~\ref{fig:metodo} y Tabla~\ref{tab:comparacion}.\\
+Entrada, procesamiento y salida; uso de IA u otros métodos modernos; ventajas. & Sec.~\ref{sec:esquema}.\\
+Bibliografía con DOI o arXiv; código QR. & Bloque 10; referencias al final.\\
+Tiempos: 3 + 10 + 10 + 2 minutos. & Guion minuto a minuto, Sec.~\ref{sec:guion}.\\
+Esquema de artículo original y revista. & Sec.~\ref{sec:articulopropuesto}.\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Guía de delimitación}}\\
+Formular el problema en lenguaje postulacional: espacio de Hilbert, estado, Hamiltoniano, observables, medición. & Secs.~\ref{sec:fundamentos} y~\ref{sec:delimitacion}.\\
+Objeto de estudio, observador, sistema de referencia y aparatos, por separado. & Sec.~\ref{sec:delimitacion}.\\
+Tabla de escalas, $S/\hbar$, régimen no relativista, coherencia. & Sec.~\ref{sec:escalas}.\\
+Aproximaciones con su parámetro pequeño. & Tabla~\ref{tab:aprox}.\\
+Plan de reproducción y criterio de validación. & Sec.~\ref{sec:paso1}.\\
+\bottomrule
+\end{longtable}
+
+\begin{cuidado}
+El profesor insiste en que \textbf{no basta con resumir el artículo}. Lo que se califica es que
+identifiquemos un problema concreto que el artículo deja abierto y propongamos una forma razonable y
+realizable de atacarlo. Por eso el póster dedica 20 de los 25 minutos al gap y a la propuesta.
+\end{cuidado}
+
+% =====================================================================
+\section{Organización del póster}\label{sec:poster}
+
+Proponemos un póster vertical tamaño A0 en tres columnas. La columna izquierda cuenta el artículo
+(3 minutos), la central el gap y nuestro resultado (10 minutos) y la derecha la propuesta (10 minutos).
+La franja inferior es el cierre (2 minutos). La Fig.~\ref{fig:maqueta} muestra la maqueta.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  blq/.style={draw=azul,fill=fondoazul,rounded corners=2pt,align=center,font=\scriptsize,inner sep=3pt},
+  blqg/.style={draw=rojo,fill=fondorojo,rounded corners=2pt,align=center,font=\scriptsize,inner sep=3pt},
+  blqv/.style={draw=verde,fill=fondoverde,rounded corners=2pt,align=center,font=\scriptsize,inner sep=3pt}]
+\draw[thick] (0,0) rectangle (12,17);
+% cabecera
+\fill[azul!85] (0,15.3) rectangle (12,17);
+\node[white,font=\small\bfseries,align=center] at (5.6,16.35) {¿Cuánto tolera una figura de Lissajous cuántica\\ un oscilador desafinado?};
+\node[white,font=\tiny,align=center,text width=10cm] at (5.4,15.65) {\IntA, \IntB\ -- Física, U. Distrital -- Tutor: J.\,H. Díaz};
+\draw[white,fill=white] (10.9,15.55) rectangle (11.8,16.45); \node[font=\tiny] at (11.35,16.0) {QR};
+% columna 1
+\node[blq,minimum width=3.6cm,minimum height=2.3cm] at (2.05,13.95) {\textbf{1. Introducción}\\ (150 palabras)\\ Lissajous clásico\\ \emph{Fig.~\ref{fig:clasico} (clásico)}};
+\node[blq,minimum width=3.6cm,minimum height=3.6cm] at (2.05,10.85) {\textbf{2. El artículo base}\\ coherente $\to$ proyección\\ $\to$ estado estacionario\\ ecuación del estado\\ \emph{Fig.~\ref{fig:filtro} (filtro)}};
+\node[blq,minimum width=3.6cm,minimum height=4.6cm] at (2.05,6.65) {\textbf{3. Resultado principal}\\ \textbf{del artículo}\\[2pt] densidad sobre la curva\\ estático (franjas) vs.\\ vórtice (corriente)\\[2pt] \emph{Fig.~\ref{fig:isotropo} (reproducción)}\\ \emph{Fig.~\ref{fig:aniso} (anisótropos)}};
+\node[blq,minimum width=3.6cm,minimum height=2.6cm] at (2.05,2.85) {\textbf{3b. Revisión crítica}\\ preprint sin pares\\ $N$ no reportado\\ todo es cualitativo\\ degeneración exacta};
+% columna 2
+\node[blqg,minimum width=3.6cm,minimum height=2.2cm] at (6,14.0) {\textbf{4. El gap}\\ (frase contundente)\\ ¿y si no está afinado?};
+\node[blqg,minimum width=3.6cm,minimum height=2.3cm] at (6,11.6) {\textbf{4b. Por qué importa}\\ nada real está afinado\\ el autor pide ir al\\ laboratorio};
+\node[blqg,minimum width=3.6cm,minimum height=5.4cm] at (6,7.4) {\textbf{5. Nuestro resultado}\\ \textbf{analítico}\\[2pt] $E_K = E_0+\hbar\deff K$\\ $\phi(t)=\phi_0+\deff t/q$\\ igual que la curva clásica\\[2pt] \emph{Fig.~\ref{fig:precesion} (precesión)}\\ \emph{Fig.~\ref{fig:fidelidad} (fidelidad)}};
+\node[blqg,minimum width=3.6cm,minimum height=2.4cm] at (6,3.15) {\textbf{5b. Pregunta}\\ \textbf{científica}\\ (recuadro destacado)};
+% columna 3
+\node[blqv,minimum width=3.6cm,minimum height=3.2cm] at (9.95,13.45) {\textbf{6. Método propuesto}\\ entrada $\to$ simulación\\ $\to$ métricas $\to$ IA\\ $\to$ salida\\ \emph{Fig.~\ref{fig:metodo} (esquema)}};
+\node[blqv,minimum width=3.6cm,minimum height=3.2cm] at (9.95,10.05) {\textbf{7. Tolerancia y sensor}\\ \emph{Fig.~\ref{fig:tolerancia} (tolerancia)}\\ \emph{Fig.~\ref{fig:fisher} (Fisher)}\\ \emph{Fig.~\ref{fig:ruido} (fotos ruidosas)}};
+\node[blqv,minimum width=3.6cm,minimum height=2.5cm] at (9.95,7.0) {\textbf{8. Comparación}\\ \textbf{con el original}\\ (tabla)};
+\node[blqv,minimum width=3.6cm,minimum height=2.3cm] at (9.95,4.45) {\textbf{9. Artículo propuesto}\\ secciones + revista\\ cronograma};
+\node[blqv,minimum width=3.6cm,minimum height=1.6cm] at (9.95,2.3) {\textbf{10. Referencias}\\ DOI / arXiv};
+% cierre
+\fill[gris!15] (0.2,0.2) rectangle (11.8,1.25);
+\node[font=\scriptsize,align=center,text width=11cm] at (6,0.72) {\textbf{11. Cierre:} la figura cuántica gira como la clásica; la tolerancia baja como $N^{-1/2}$; la propia figura sirve para medir la desafinación};
+\end{tikzpicture}
+\caption{Maqueta del póster. Azul: artículo base (3 min). Rojo: gap y resultado propio (10 min).
+Verde: propuesta (10 min). Gris: cierre (2 min). Los números de figura se refieren a esta guía.}
+\label{fig:maqueta}
+\end{figure}
+
+\subsection{Contenido de cada bloque}
+
+\begin{longtable}{@{}p{0.2\textwidth} p{0.5\textwidth} p{0.22\textwidth}@{}}
+\caption{Bloques del póster, contenido y quién lo expone.}\label{tab:bloques}\\
+\toprule
+\textbf{Bloque} & \textbf{Contenido} & \textbf{Figura / expositor}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Bloque} & \textbf{Contenido} & \textbf{Figura / expositor}\\
+\midrule
+\endhead
+Cabecera & Título, autores, afiliación, tutor, código QR (al PDF de esta guía, el artículo y el notebook). & --\\
+1. Introducción & Texto de la Sec.~\ref{sec:textos}. Lissajous clásico en una línea y la pregunta de fondo. & Fig.~\ref{fig:clasico}. A\\
+2. Artículo base & ``Estado coherente $\to$ proyección sobre un nivel de energía $\to$ estado estacionario''. Ecuación~\eqref{eq:estado}. & Fig.~\ref{fig:filtro}. A\\
+3. Resultado del artículo & La densidad se dibuja sobre la curva clásica. Estático (franjas, $\mathbf J=0$) frente a vórtice (sin franjas, $\mathbf J\neq0$). & Figs.~\ref{fig:isotropo} y~\ref{fig:aniso}. A\\
+3b. Revisión crítica & Cuatro viñetas de la Sec.~\ref{sec:critica}. & A\\
+4. Gap & Frase contundente (Sec.~\ref{sec:frase}) en un recuadro grande. & B\\
+4b. Por qué importa & Ningún oscilador real está afinado; el autor reconoce que falta llevarlo al laboratorio. & B\\
+5. Resultado analítico & $E_K=E_0+\hbar\deff K$ y $\phi(t)=\phi_0+\deff t/q$. Mismo ritmo que la curva clásica. & Figs.~\ref{fig:precesion} y~\ref{fig:fidelidad}. B\\
+5b. Pregunta científica & Recuadro con la pregunta (Sec.~\ref{sec:frase}). & B\\
+6. Método & Diagrama entrada--procesamiento--salida. & Fig.~\ref{fig:metodo}. A\\
+7. Tolerancia y sensor & Resultados preliminares: $\Delta\phi_{\rm tol}\propto N^{-1/2}$; información de Fisher $\propto N$. & Figs.~\ref{fig:tolerancia}, \ref{fig:fisher}, \ref{fig:ruido}. A\\
+8. Comparación & Tabla~\ref{tab:comparacion}. & A\\
+9. Artículo propuesto & Título, secciones, revista, cronograma. & B\\
+10. Referencias & 6--8 referencias con DOI/arXiv. & --\\
+11. Cierre & Tres conclusiones y una reflexión. & B\\
+\bottomrule
+\end{longtable}
+
+\begin{idea}
+La distribución de tiempo del profesor (3 + 10 + 10 + 2) dice que la columna izquierda debe ser
+\emph{breve}: solo lo necesario para que el público entienda el gap. Lo que más se defiende está en las
+columnas central y derecha.
+\end{idea}
+
+% =====================================================================
+\section{Herramientas cuánticas mínimas}\label{sec:fundamentos}
+
+Esta sección repasa solo lo que hace falta para entender el artículo. Usaremos $\hbar$ (constante de
+Planck reducida), $m$ (masa de la partícula) y $\omega$ (frecuencia angular).
+
+\subsection{El oscilador armónico en una dimensión}
+
+Una partícula atada a un resorte tiene energía potencial $\tfrac12 m\omega^2x^2$. Su Hamiltoniano
+(operador de energía) es
+\begin{equation}
+\Hop = \frac{\hat p^2}{2m} + \frac12 m\omega^2\hat x^2 ,
+\end{equation}
+donde el primer término es la energía cinética y el segundo la potencial. Sus energías permitidas son
+\begin{equation}
+E_n = \hbar\omega\left(n+\tfrac12\right),\qquad n=0,1,2,\dots
+\end{equation}
+\textbf{Lectura:} la energía viene en ``paquetes'' iguales de tamaño $\hbar\omega$, llamados
+\textbf{cuantos}. El número $n$ cuenta cuántos cuantos tiene el oscilador. El estado con $n$ cuantos se
+escribe $\ket{n}$ y se llama \textbf{estado de Fock} (o estado número).
+
+La función de onda de $\ket n$ es
+\begin{equation}
+\varphi_n(x) = \left(\frac{m\omega}{\pi\hbar}\right)^{1/4}\frac{1}{\sqrt{2^n n!}}\,
+H_n\!\left(\frac{x}{\ell}\right)e^{-x^2/2\ell^2},\qquad \ell=\sqrt{\frac{\hbar}{m\omega}} .
+\end{equation}
+No hay que memorizarla. Basta saber que es una \textbf{gaussiana multiplicada por un polinomio}
+($H_n$, polinomio de Hermite de grado $n$) y que tiene exactamente $n$ ceros. La escala $\ell$ es el tamaño
+típico del oscilador cuántico.
+
+\textbf{Operadores escalera.} Se definen $\hat a$ (quita un cuanto) y $\ad$ (agrega uno):
+\begin{equation}
+\hat a\ket n=\sqrt n\,\ket{n-1},\qquad \ad\ket n=\sqrt{n+1}\,\ket{n+1},\qquad \hat n=\ad\hat a,\quad \hat n\ket n=n\ket n .
+\end{equation}
+$\hat n$ es el operador número: cuenta los cuantos.
+
+\subsection{Dos dimensiones: dos osciladores independientes}
+
+Si la partícula se mueve en el plano con un resorte en $x$ de frecuencia $\omega_x$ y otro en $y$ de
+frecuencia $\omega_y$:
+\begin{equation}
+\Hop=\frac{\hat p_x^2+\hat p_y^2}{2m}+\frac m2\left(\omega_x^2\hat x^2+\omega_y^2\hat y^2\right),\qquad
+E_{n_x,n_y}=\hbar\omega_x\left(n_x+\tfrac12\right)+\hbar\omega_y\left(n_y+\tfrac12\right).
+\label{eq:E2D}
+\end{equation}
+Los estados de base son $\ket{n_x,n_y}$: $n_x$ cuantos en $x$ y $n_y$ cuantos en $y$. Su función de onda es
+el producto $\varphi_{n_x}(x)\,\varphi_{n_y}(y)$. Si $\omega_x=\omega_y$ el oscilador se llama
+\textbf{isótropo}; si son distintas, \textbf{anisótropo}.
+
+\subsection{Superposición, fases y ``relojes'': por qué algo se mueve o no}\label{sec:relojes}
+
+Esta es la idea más importante de toda la guía. Si un estado es superposición de estados de energía
+$E_k$,
+\begin{equation}
+\ket{\Psi(0)}=\sum_k c_k\ket{k}\quad\Longrightarrow\quad
+\ket{\Psi(t)}=\sum_k c_k\,e^{-iE_kt/\hbar}\ket{k} .
+\label{eq:evolucion}
+\end{equation}
+Cada componente lleva un ``reloj'' (el factor $e^{-iE_kt/\hbar}$) que gira a velocidad $E_k/\hbar$.
+Para dos componentes, la densidad de probabilidad es
+\begin{equation}
+|\Psi(x,t)|^2=|c_1|^2|\psi_1|^2+|c_2|^2|\psi_2|^2
++2\,\mathrm{Re}\!\left[c_1^*c_2\,\psi_1^*\psi_2\,e^{-i(E_2-E_1)t/\hbar}\right].
+\label{eq:batido}
+\end{equation}
+El último término (el \textbf{término de interferencia}) es el único que depende del tiempo, y lo hace a
+través de la \emph{diferencia} de energías.
+
+\begin{idea}
+La densidad de probabilidad cambia en el tiempo \textbf{solo si hay componentes con energías distintas}.
+Si todas las componentes tienen la misma energía, todos los relojes giran igual: el factor común
+$e^{-iEt/\hbar}$ es una \textbf{fase global}, que no se puede observar, y nada cambia. El estado es
+\textbf{estacionario}.
+
+Analogía: corredores en una pista. Si todos van exactamente a la misma velocidad, la formación del
+grupo se conserva aunque todos avancen. Si sus velocidades difieren, la formación cambia.
+\end{idea}
+
+\subsection{Densidad y corriente de probabilidad}\label{sec:corriente}
+
+La \textbf{densidad de probabilidad} $\rho=|\Psi|^2$ dice dónde es probable encontrar la partícula.
+La \textbf{corriente de probabilidad}
+\begin{equation}
+\mathbf J=\frac{\hbar}{m}\,\mathrm{Im}\left(\Psi^*\nabla\Psi\right)
+\end{equation}
+dice cómo ``fluye'' esa probabilidad, como el flujo de un líquido. Ambas cumplen la
+\textbf{ecuación de continuidad}
+\begin{equation}
+\frac{\partial\rho}{\partial t}+\nabla\cdot\mathbf J=0,
+\end{equation}
+que expresa que la probabilidad no se crea ni se destruye: si disminuye en un lugar es porque fluyó a otro.
+
+Si escribimos $\Psi=\sqrt\rho\,e^{iS}$ (módulo y fase), queda $\mathbf J=\frac{\hbar}{m}\rho\,\nabla S$:
+\textbf{la corriente la produce la variación espacial de la fase}. En un estado estacionario
+$\partial_t\rho=0$, así que $\nabla\cdot\mathbf J=0$. Hay dos posibilidades:
+\begin{itemize}
+\item $\mathbf J=0$ en todas partes: estado \textbf{estático}. Suele pasar cuando la función de onda es real
+(salvo fase global).
+\item $\mathbf J\neq0$ pero sin fuentes ni sumideros: la probabilidad circula en lazos cerrados, como un
+remolino. Es un estado \textbf{vórtice}.
+\end{itemize}
+
+\subsection{Interferencia, superposición coherente y mezcla}
+
+Para una superposición $\Psi=\Psi_1+\Psi_2$,
+\begin{equation}
+|\Psi_1+\Psi_2|^2=|\Psi_1|^2+|\Psi_2|^2+2\,\mathrm{Re}(\Psi_1^*\Psi_2).
+\end{equation}
+El tercer término produce \textbf{franjas de interferencia} (zonas claras y oscuras), como en la doble
+rendija. En una \textbf{mezcla incoherente} (por ejemplo, la mitad de las veces se prepara $\Psi_1$ y la
+otra mitad $\Psi_2$) ese término no existe y solo se suman las densidades. Distinguir ambos casos es
+importante en el artículo (sus Figs.~29 y~30).
+
+\subsection{Estado coherente: la versión más clásica}
+
+El \textbf{estado coherente} $\ket\alpha$ (con $\alpha$ un número complejo) cumple $\hat a\ket\alpha=\alpha\ket\alpha$ y es
+\begin{equation}
+\ket\alpha=e^{-|\alpha|^2/2}\sum_{n=0}^\infty\frac{\alpha^n}{\sqrt{n!}}\ket n .
+\end{equation}
+La probabilidad de tener $n$ cuantos, $e^{-|\alpha|^2}|\alpha|^{2n}/n!$, es una distribución de Poisson
+con promedio $|\alpha|^2$. Su densidad es una gaussiana que oscila \emph{exactamente} como una partícula
+clásica (teorema de Ehrenfest) y tiene la mínima incertidumbre posible, $\Delta x\,\Delta p=\hbar/2$.
+En dos dimensiones, $\ket{\alpha,\beta}=\ket\alpha_x\ket\beta_y$.
+
+\subsection{Medición, regla de Born y proyectores}\label{sec:medicion}
+
+\textbf{Regla de Born.} Si se mide un observable $\hat A$ con resultado $a$, la probabilidad es
+$\Pr(a)=\bra\Psi\hat P_a\ket\Psi$, donde $\hat P_a$ es el \textbf{proyector} sobre los estados con valor
+$a$. Un proyector ``filtra'': deja pasar la parte del estado que tiene ese valor y elimina el resto.
+
+\textbf{Regla de Lüders.} Después de obtener $a$ en una medición ideal, el estado pasa a ser
+\begin{equation}
+\ket\Psi\ \longrightarrow\ \frac{\hat P_a\ket\Psi}{\sqrt{\bra\Psi\hat P_a\ket\Psi}} .
+\end{equation}
+Si el valor $a$ es \textbf{degenerado} (varios estados distintos lo comparten), el estado final no es un
+único autoestado: es una \emph{superposición} de todos los que comparten ese valor. Esto es exactamente lo
+que usa el artículo.
+
+% =====================================================================
+\section{Lo que dice el artículo}\label{sec:articulo}
+
+\subsection{Ficha del artículo}
+
+\begin{itemize}
+\item \textbf{Título:} \emph{Quantum Lissajous Figures via Projection}.
+\item \textbf{Autor:} Errico J. Russo, Rochester Institute of Technology. Es una \textbf{tesis de maestría}
+publicada como preprint en arXiv (2405.12291, mayo de 2024). No ha pasado revisión por pares.
+\item \textbf{Extensión:} 76 páginas. Para nosotros importan: Sec.~2.3 y Figs.~1--5 (Lissajous clásico),
+Sec.~3.2 (estado coherente), Sec.~3.3 (proyección, la idea central), Sec.~3.5 (corriente), Figs.~15--28
+(resultados) y Sec.~5 (resumen y extensiones). Las secciones 2.1 y 2.2 son repaso de mecánica clásica.
+\item \textbf{Nivel según la guía del profesor:} A--B (sistema cerrado, una partícula en 2D). La propia
+guía lo menciona como ejemplo.
+\end{itemize}
+
+\subsection{Figuras de Lissajous clásicas}
+
+Una partícula en el oscilador 2D clásico se mueve como
+\begin{equation}
+x(t)=A\cos(\omega_xt),\qquad y(t)=B\cos(\omega_yt-\phi).
+\end{equation}
+La curva que dibuja es una \textbf{figura de Lissajous}. El artículo usa la convención
+\begin{equation}
+\omega_x=q\,\omega_0,\qquad \omega_y=p\,\omega_0,
+\end{equation}
+con $p$ y $q$ enteros, y llama ``caso $p\!:\!q$'' a cada razón.
+
+\begin{cuidado}
+Con esta convención, el caso ``1:2'' del artículo ($p=1$, $q=2$) tiene $\omega_x=2\omega_0$ y
+$\omega_y=\omega_0$. Es decir, el número que va primero corresponde a $y$. Es fácil confundirse.
+\end{cuidado}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/fig01_lissajous_clasico.pdf}
+\caption{Figuras de Lissajous clásicas (equivalente a las Figs.~1--3 del artículo). La fase $\phi$
+decide la forma: para 1:1 pasa de línea a elipse a círculo. La curva tiene $q$ máximos en $x$ y $p$ en $y$.}
+\label{fig:clasico}
+\end{figure}
+
+Hechos clásicos que usaremos:
+\begin{itemize}
+\item Si $\omega_x/\omega_y$ es un número racional (las frecuencias son \textbf{conmensurables}), la curva
+se cierra y se repite. Si $p$ y $q$ no tienen divisores comunes (son \textbf{coprimos}), se dice caso
+\emph{fundamental}.
+\item Si la razón \textbf{casi} es racional, la curva no se cierra: va pasando lentamente por todas las
+figuras de Lissajous de esa razón (Fig.~\ref{fig:casiafinado}, equivalente a la Fig.~5 del artículo).
+\item Clásicamente, un caso como 2:4 es igual a 1:2 recorrido más rápido.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/fig02_clasico_casi_afinado.pdf}
+\caption{Oscilador clásico casi afinado ($\omega_x=1.02\,\omega_0$, $\omega_y=\omega_0$). En un ciclo se ve
+casi una línea; en muchos ciclos la curva va girando por todas las elipses. Esta figura es la pieza
+clásica de nuestro gap.}
+\label{fig:casiafinado}
+\end{figure}
+
+\subsection{El oscilador cuántico anisótropo y su degeneración}
+
+Con $\omega_x=q\omega_0$ y $\omega_y=p\omega_0$, la Ec.~\eqref{eq:E2D} da
+\begin{equation}
+E_{n_x,n_y}=\hbar\omega_0\left(q\,n_x+p\,n_y+\tfrac{q+p}{2}\right).
+\label{eq:Epq}
+\end{equation}
+
+\textbf{¿Cuándo hay varios estados con la misma energía?} Un cuanto en $x$ ``cuesta'' $q$ unidades de
+$\hbar\omega_0$ y uno en $y$ cuesta $p$. Si agregamos $p$ cuantos en $x$ (cuesta $p\cdot q$) y quitamos
+$q$ cuantos en $y$ (ahorra $q\cdot p$), la energía no cambia. Ese intercambio perfectamente equilibrado
+genera la familia
+\begin{equation}
+\ket{pK,\;q(N-K)},\qquad K=0,1,\dots,N,
+\end{equation}
+todos con energía $\hbar\omega_0\left(Npq+\tfrac{q+p}{2}\right)$. Son $N+1$ estados con la misma energía:
+el nivel es \textbf{degenerado}. Por ejemplo, en 1:1 con $N=2$: $\ket{0,2}$, $\ket{1,1}$, $\ket{2,0}$.
+
+\begin{idea}
+Toda la construcción del artículo depende de que este intercambio esté \emph{perfectamente} equilibrado,
+y eso requiere que $\omega_x/\omega_y$ sea \emph{exactamente} $q/p$. Aquí nace nuestro gap.
+\end{idea}
+
+\subsection{Primer intento: el estado coherente que se mueve}
+
+El estado coherente de dos modos $\ket{\alpha,\beta}$ es una gaussiana que recorre la curva clásica
+(Fig.~\ref{fig:coherente}). Es la versión ``semiclásica'': se parece al caso clásico pero no tiene nada
+especialmente cuántico. El artículo lo usa como punto de partida.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figuras/fig03_estado_coherente.pdf}
+\caption{Estado coherente: el paquete gaussiano (mostrado en varios instantes superpuestos) recorre la
+curva clásica (equivalente a las Figs.~7--12 del artículo). La densidad depende del tiempo.}
+\label{fig:coherente}
+\end{figure}
+
+\subsection{La idea central: proyectar sobre un nivel de energía}
+
+El estado coherente mezcla muchas energías. El autor aplica un \textbf{filtro de energía}: el proyector
+\begin{equation}
+\hat\Pi_{N}=\sum_{K=0}^{N}\ket{pK,q(N-K)}\bra{pK,q(N-K)}
+\end{equation}
+que se queda solo con las componentes del nivel degenerado (Fig.~\ref{fig:filtro}). Después de normalizar,
+el resultado es el \textbf{estado de Lissajous cuántico}:
+\begin{equation}
+\boxed{\ket{\Psi_N}=\mathcal N\sum_{K=0}^{N}\left[\frac{(qN)!}{(pK)!\,\big(q(N-K)\big)!}\right]^{1/2}
+\xi^K\,\ket{pK,\;q(N-K)},\qquad \xi=\frac{\alpha^p}{\beta^q}=|\xi|\,e^{-iq\phi}}
+\label{eq:estado}
+\end{equation}
+\textbf{Cómo se lee:}
+\begin{itemize}
+\item Es una superposición de los $N+1$ estados del nivel degenerado.
+\item Los pesos (la raíz con factoriales) vienen de los coeficientes del estado coherente.
+\item El número complejo $\xi$ controla la figura: su módulo $|\xi|$ cambia la orientación y la
+proporción, y su fase (escrita como $q\phi$, con $\phi$ la fase relativa entre $\alpha$ y $\beta$) cambia la
+forma, igual que la fase $\phi$ clásica.
+\item $\mathcal N$ es la constante que hace que la norma sea 1 (Ec.~156 del artículo).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/fig04_proyeccion_filtro.pdf}
+\caption{La proyección como filtro. Cada punto es un estado $\ket{n_x,n_y}$; el tamaño gris es su peso en
+el estado coherente. La proyección conserva solo los puntos rojos, que están sobre una línea de energía
+constante. Izquierda: 1:1. Derecha: 1:2 (solo sobreviven los $n_y$ pares).}
+\label{fig:filtro}
+\end{figure}
+
+\textbf{Por qué es estacionario.} Todas las componentes tienen la misma energía $E$, así que
+$e^{-i\Hop t/\hbar}\ket{\Psi_N}=e^{-iEt/\hbar}\ket{\Psi_N}$: solo una fase global (Ecs.~144 y~157 del
+artículo). Por la Sec.~\ref{sec:relojes}, la densidad no cambia nunca.
+
+\begin{decir}
+``El estado coherente es una bolita que recorre la curva. Si filtramos y nos quedamos solo con la parte
+que tiene una energía exacta, la bolita deja de moverse, pero la probabilidad queda dibujada sobre toda
+la curva a la vez, con franjas de interferencia. Es como una foto de larga exposición de la bolita, pero
+cuántica.''
+\end{decir}
+
+\textbf{Interpretación física del filtro (nuestra, útil en la defensa).} La proyección es lo que ocurre
+según la regla de Lüders (Sec.~\ref{sec:medicion}) si se prepara $\ket{\alpha,\beta}$, se mide la energía y
+sale $E_N$. Como el nivel es degenerado, el estado resultante es la superposición~\eqref{eq:estado}. La
+probabilidad de obtener ese resultado es $\bra{\alpha,\beta}\hat\Pi_N\ket{\alpha,\beta}$, que suele ser
+pequeña: la preparación es probabilística.
+
+\subsection{Resultados del artículo}\label{sec:resultados}
+
+\textbf{(1) La densidad se dibuja sobre la curva clásica.} Para todos los casos, $|\Psi_N(x,y)|^2$ se
+concentra a lo largo de la figura de Lissajous clásica con la misma fase (Figs.~\ref{fig:isotropo}
+y~\ref{fig:aniso}). Por eso el autor los llama ``estados de Lissajous cuánticos''.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig05_isotropo_estatico_vortice.pdf}
+\caption{Reproducción propia del caso isótropo 1:1 con $N=10$ (equivalente a las Figs.~15--21 del
+artículo). Arriba: densidad con la curva clásica superpuesta (línea punteada). Abajo: corriente de
+probabilidad. Con $\phi=0$ la corriente es nula y las franjas son nítidas; con $\phi=\pi/2$ la
+probabilidad circula en un vórtice y no hay franjas.}
+\label{fig:isotropo}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figuras/fig06_anisotropos.pdf}
+\caption{Reproducción propia de casos anisótropos (equivalentes a las Figs.~23, 24 y 26 del artículo).
+La densidad sigue la curva clásica, incluidos sus cruces.}
+\label{fig:aniso}
+\end{figure}
+
+\textbf{(2) Estático frente a vórtice: interferencia y corriente.} Como el estado es estacionario,
+$\nabla\cdot\mathbf J=0$ (Sec.~\ref{sec:corriente}). El autor encuentra:
+\begin{itemize}
+\item Con $\phi=0$, la corriente se anula en todas partes y aparecen \textbf{franjas de interferencia
+nítidas}. Clásicamente la partícula va y vuelve por la misma línea; cuánticamente, las dos ``corrientes''
+opuestas se cancelan e interfieren.
+\item Con $\phi=\pi/2$ (en 1:1), la probabilidad circula en un sentido: \textbf{vórtice}, sin franjas.
+\item En fases intermedias hay franjas solo donde dos tramos de corriente opuesta están cerca.
+\item En los casos anisótropos, en los cruces de la curva clásica aparecen franjas. El autor afirma que
+el número de vórtices es $pq$.
+\end{itemize}
+
+\textbf{(3) Isótropo: estado coherente SU(2). Anisótropo: no.} Esta es la afirmación teórica central.
+En el caso isótropo, el oscilador tiene una simetría especial: se puede ``rotar'' la proporción de cuantos
+entre $x$ y $y$ sin cambiar la energía. Esa simetría se describe con el grupo SU(2), el mismo del espín.
+Con la \textbf{realización de Schwinger} se definen
+\begin{equation}
+\hat J_+=\ad_x\hat a_y,\qquad \hat J_-=\hat a_x\ad_y,\qquad \hat J_3=\tfrac12(\hat n_x-\hat n_y),\qquad
+\hat J_0=\tfrac12(\hat n_x+\hat n_y),
+\end{equation}
+que se comportan como operadores de momento angular. En 1:1, $\Hop=\hbar\omega_0(2\hat J_0+1)$ y la
+Ec.~\eqref{eq:estado} coincide exactamente con un \textbf{estado coherente SU(2)}: el análogo del estado
+coherente para un espín grande, que se representa como un punto en la \textbf{esfera de Bloch}.
+
+En el caso anisótropo,
+\begin{equation}
+\Hop=\hbar\omega_0\left[(q+p)\hat J_0+(q-p)\hat J_3+\tfrac{q+p}{2}\right].
+\end{equation}
+El término $(q-p)\hat J_3$ rompe la simetría de rotación, así que el estado ya no es un estado coherente
+SU(2). Autores anteriores los llamaban ``estados coherentes SU(2) generalizados''; Russo argumenta que ese
+nombre es incorrecto.
+
+\textbf{(4) Armónicos superiores: aquí lo cuántico se separa de lo clásico.} Si $p$ y $q$ tienen un
+factor común $m$ (por ejemplo 2:2 o 2:4), clásicamente la figura es la misma que la del caso reducido.
+Cuánticamente no: el estado es una \textbf{superposición coherente de $m$ estados fundamentales} cuyas
+fases son las raíces $m$-ésimas de la unidad ($1, e^{2\pi i/m},\dots$). Esas superposiciones generan
+interferencia nueva. Para $m=2$ son análogas a los estados ``gato'' y para $m=4$ a los estados ``brújula''.
+El artículo lo comprueba comparando con la mezcla incoherente (sus Figs.~29 y~30).
+
+\subsection{Revisión crítica}\label{sec:critica}
+
+El profesor pide revisión crítica de antecedentes. Estos son los puntos débiles o abiertos:
+\begin{enumerate}
+\item \textbf{Es un preprint de tesis}, sin revisión por pares.
+\item \textbf{No reporta el valor de $N$} usado en las figuras; para reproducirlas hay que elegirlo.
+\item \textbf{Las afirmaciones clave son cualitativas}, por inspección visual: ``las franjas desaparecen'',
+``hay $pq$ vórtices'', ``hay un umbral de excentricidad''. No define ninguna medida numérica.
+\item \textbf{Hay detalles incompletos}: el pie de la Fig.~28 está cortado, la Fig.~45 se deja ``al lector'',
+la Ec.~146 tiene el exponente $1/2$ donde debe ir $1/4$, y la Sec.~4.4 dice ``isotropic'' donde debería
+decir ``anisotropic''.
+\item \textbf{Supuesto no discutido}: todo depende de que la degeneración sea exacta. El autor muestra el
+caso clásico casi afinado (Fig.~5) pero no estudia su versión cuántica, y en la Sec.~5 reconoce que
+producir estos estados en el laboratorio sería un avance esencial, sin decir qué precisión haría falta.
+\end{enumerate}
+
+\textbf{Antecedentes que el artículo discute:} Chen y Huang (2003) relacionan estructuras de vórtice con
+órbitas periódicas clásicas en el oscilador 2D; Górska \emph{et al.} (2006), Kumar y Dutta-Roy (2008) y
+Moran y Hussin (2019) construyen estados con forma de Lissajous y los llaman SU(2) generalizados. Russo
+contradice esa clasificación para el caso anisótropo.
+
+% =====================================================================
+\section{El gap}\label{sec:gap}
+
+\subsection{El problema que lo genera}
+
+El estado de Lissajous cuántico es estacionario porque todas sus componentes tienen la misma energía, y
+eso exige que $\omega_x/\omega_y$ sea exactamente $q/p$. En cualquier sistema real donde se quisiera
+fabricar (un ion en una trampa, un electrón en un punto cuántico, un modo de un láser) las frecuencias
+tienen error de calibración, derivas por temperatura, campos parásitos, etc. La razón nunca es exacta.
+
+Cuando no lo es, el intercambio de cuantos deja de estar equilibrado, las componentes dejan de tener la
+misma energía, sus relojes se desfasan y la propiedad central del artículo, la estacionariedad, deja de
+estar garantizada.
+
+\subsection{El gap y la pregunta científica}\label{sec:frase}
+
+\begin{copiar}[title={Frase del gap (para el póster)}]
+\emph{Las figuras de Lissajous cuánticas son estacionarias solo si el oscilador está perfectamente
+afinado. En un sistema real la afinación nunca es exacta, y el artículo no estudia qué les pasa entonces
+ni cuánta desafinación toleran.}
+\end{copiar}
+
+\begin{copiar}[title={Pregunta científica}]
+\emph{¿Cómo evoluciona una figura de Lissajous cuántica en un oscilador ligeramente desafinado, cuánta
+desafinación tolera su observación, y puede usarse la propia figura para medir esa desafinación?}
+\end{copiar}
+
+\subsection{Por qué importa llenarlo}
+
+\begin{enumerate}
+\item \textbf{Es el paso que falta hacia el laboratorio}, y el propio autor lo señala como pendiente.
+Sin saber cuánta desafinación se tolera, no se puede diseñar un experimento.
+\item \textbf{Completa la correspondencia clásico--cuántica.} El artículo compara solo el caso exacto. El
+caso casi afinado, que el autor muestra clásicamente (Fig.~5), queda sin su contraparte cuántica.
+\item \textbf{Convierte el problema en una herramienta.} Si la figura reacciona a la desafinación, mirar la
+figura permite medirla.
+\end{enumerate}
+
+\subsection{Por qué es acotado y realizable}\label{sec:acotado}
+
+Nos limitamos a la \textbf{desafinación}: un error pequeño en las frecuencias. Dejamos fuera, a propósito,
+la anarmonicidad (resortes no perfectamente cuadráticos) y la decoherencia (interacción con el entorno), que
+quedan como perspectivas. Así el problema sigue siendo un sistema cerrado de una partícula (nivel A de la
+guía), todo se calcula en una base de dimensión $N+1$, y el resultado principal se puede demostrar de forma
+exacta.
+
+% =====================================================================
+\section{Nuestro resultado analítico: la figura precesa}\label{sec:resultado}
+
+\subsection{Modelo}
+
+Desafinamos ambas frecuencias:
+\begin{equation}
+\omega_x=q\,\omega_0+\delta_x,\qquad \omega_y=p\,\omega_0+\delta_y,\qquad |\delta_x|,|\delta_y|\ll\omega_0 .
+\end{equation}
+Seguimos usando los mismos estados $\ket{pK,q(N-K)}$ y el mismo estado inicial~\eqref{eq:estado}.
+
+\subsection{Paso 1: las energías dejan de ser iguales}
+
+Con $n_x=pK$ y $n_y=q(N-K)$ en la Ec.~\eqref{eq:E2D}:
+\begin{align}
+E_K&=\hbar(q\omega_0+\delta_x)\left(pK+\tfrac12\right)+\hbar(p\omega_0+\delta_y)\left(q(N-K)+\tfrac12\right)\nonumber\\
+&=\underbrace{\hbar\omega_0\left(Npq+\tfrac{q+p}{2}\right)+\hbar\left(\tfrac{\delta_x}{2}+\delta_yqN+\tfrac{\delta_y}{2}\right)}_{E_0\ \text{(igual para todos)}}
++\hbar\,\underbrace{(p\,\delta_x-q\,\delta_y)}_{\deff}\,K .
+\end{align}
+Los términos con $\omega_0$ se cancelan como antes (el intercambio equilibrado), y lo único que sobrevive
+es un término \textbf{lineal en $K$}:
+\begin{equation}
+\boxed{E_K=E_0+\hbar\,\deff\,K,\qquad \deff=p\,\delta_x-q\,\delta_y}
+\end{equation}
+Los niveles que antes coincidían ahora forman una escalera de escalones iguales (Fig.~\ref{fig:niveles}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figuras/fig09_niveles.pdf}
+\caption{Afinado: $N+1$ estados con la misma energía. Desafinado: escalones iguales de tamaño
+$\hbar\deff$ (en la figura, $\delta_y=0$ y $\deff=p\delta$).}
+\label{fig:niveles}
+\end{figure}
+
+\textbf{Qué significa $\deff$.} Si las dos frecuencias se desvían en la misma proporción
+($\delta_x/\delta_y=q/p$), $\deff=0$: la razón sigue siendo exactamente $q/p$ y no pasa nada. A primer
+orden, $\deff$ es proporcional al error en la \emph{razón} de frecuencias:
+$\omega_x/\omega_y-q/p\approx \deff/(p^2\omega_0)$. Lo que importa no es que cada frecuencia sea exacta sino
+que lo sea su cociente.
+
+\subsection{Paso 2: la evolución solo gira el parámetro $\xi$}
+
+Por la Ec.~\eqref{eq:evolucion}, cada coeficiente se multiplica por $e^{-iE_Kt/\hbar}$:
+\begin{equation}
+c_K\,\xi^K\;\longrightarrow\;c_K\,\xi^K e^{-iE_0t/\hbar}e^{-i\deff Kt}
+= e^{-iE_0t/\hbar}\;c_K\,\big(\xi\,e^{-i\deff t}\big)^K .
+\end{equation}
+El primer factor es una fase global (no se observa). El resto es \textbf{exactamente el mismo estado de
+Lissajous} con el parámetro
+\begin{equation}
+\xi(t)=\xi\,e^{-i\deff t}.
+\end{equation}
+Esto es posible solo porque la energía extra es lineal en $K$: $e^{-i\deff Kt}$ se puede escribir como una
+potencia $K$-ésima.
+
+\subsection{Paso 3: traducción a la fase de la figura}
+
+Como $\xi=|\xi|e^{-iq\phi}$, girar $\xi$ equivale a cambiar $\phi$:
+\begin{equation}
+|\xi|e^{-iq\phi(t)}=|\xi|e^{-iq\phi_0}e^{-i\deff t}\quad\Longrightarrow\quad
+\boxed{\phi(t)=\phi_0+\frac{\deff}{q}\,t}
+\label{eq:precesion}
+\end{equation}
+\textbf{La figura no se destruye: va cambiando de forma}, pasando por toda la familia de figuras de
+Lissajous (línea, elipse, círculo, elipse, línea\dots). La figura vuelve a la inicial cuando $\xi$ da una
+vuelta completa:
+\begin{equation}
+\Tprec=\frac{2\pi}{|\deff|} .
+\end{equation}
+
+\subsection{Paso 4: comparación con el oscilador clásico}
+
+Clásicamente, con $\delta_y=0$: $x=A\cos\big((q\omega_0+\delta)t\big)$, $y=B\cos(p\omega_0t-\phi_0)$.
+Durante un ciclo rápido, $\theta=\delta t$ es casi constante y $x\approx A\cos(q\omega_0t+\theta)$. Si
+corremos el origen de tiempo, $t=t'-\theta/(q\omega_0)$:
+\begin{equation}
+x=A\cos(q\omega_0t'),\qquad y=B\cos\!\Big(p\omega_0t'-\phi_0-\frac{p}{q}\theta\Big)
+\quad\Longrightarrow\quad \phi_{\text{clás}}(t)=\phi_0+\frac{p\,\delta}{q}\,t .
+\end{equation}
+Es \textbf{exactamente la misma ley} que la Ec.~\eqref{eq:precesion} con $\deff=p\delta$.
+
+\begin{idea}
+\textbf{Resultado:} la figura de Lissajous cuántica en un oscilador desafinado precesa a través de su
+familia al mismo ritmo que la curva clásica. La correspondencia clásico--cuántica del artículo se extiende
+del caso exacto al caso casi afinado. Este resultado no está en el artículo.
+\end{idea}
+
+\subsection{Verificación numérica}
+
+En el notebook se evoluciona el estado con las energías exactas (sin usar la fórmula) y se compara con la
+predicción~\eqref{eq:precesion}. La diferencia es del orden de $10^{-16}$ (error de redondeo de la
+computadora) en los casos 1:1, 1:2 y 2:3, incluido uno con $\delta_x$ y $\delta_y$ a la vez.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig07_precesion_11.pdf}\\[4pt]
+\includegraphics[width=\textwidth]{figuras/fig08_precesion_12.pdf}
+\caption{Arriba de cada panel: densidad cuántica evolucionada exactamente. Abajo: un ciclo de la
+trayectoria clásica casi afinada en el mismo instante. Coinciden en forma en cada instante. Esta es la
+figura central del gap en el póster.}
+\label{fig:precesion}
+\end{figure}
+
+\subsection{Fidelidad: alejarse del estado inicial no es destruirse}
+
+La \textbf{fidelidad} $F=|\braket{\Psi_1}{\Psi_2}|^2$ mide cuánto se parecen dos estados (1 = idénticos,
+0 = totalmente distinguibles). Para el estado inicial,
+\begin{equation}
+F(t)=\Big|\sum_{K}P_K\,e^{-i\deff Kt}\Big|^2,\qquad P_K=|c_K|^2 .
+\end{equation}
+Desarrollando para tiempos cortos, $F(t)\approx1-(\deff t)^2\,\mathrm{Var}(K)$, así que el estado se aleja
+del inicial en un tiempo del orden de $1/(|\deff|\,\Delta K)$, con $\Delta K=\sqrt{\mathrm{Var}(K)}$. Para
+1:1 con $|\xi|=1$, $\mathrm{Var}(K)=N/4$: \textbf{más cuantos, más rápido se aleja}. Pero la fidelidad con
+la \emph{familia} (el máximo sobre todas las fases) vale 1 todo el tiempo (Fig.~\ref{fig:fidelidad}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/fig10_fidelidad.pdf}
+\caption{Fidelidad con el estado inicial: cae y revive exactamente en $\Tprec$. Línea punteada: fidelidad
+con la familia de Lissajous, siempre igual a 1.}
+\label{fig:fidelidad}
+\end{figure}
+
+\subsection{Una simetría útil}
+
+Conjugar la función de onda ($\Psi\to\Psi^*$) es la inversión temporal: no cambia $\rho=|\Psi|^2$ y
+cambia $\phi\to-\phi$. Por tanto $\rho(\phi)=\rho(-\phi)$. Consecuencia: alrededor de $\phi_0=0$ (estado
+estático) la densidad cambia solo a segundo orden en el giro. \textbf{El estado estático es el más tolerante
+a la desafinación, pero también el peor para medirla.} Esto se confirma en las Figs.~\ref{fig:tolerancia}
+y~\ref{fig:fisher}.
+
+% =====================================================================
+\section{La propuesta para llenar el gap}\label{sec:propuesta}
+
+\subsection{Esquema: entrada, procesamiento y salida}\label{sec:esquema}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  caja/.style={draw,rounded corners=3pt,align=center,font=\small,minimum height=1.1cm,inner sep=4pt},
+  flecha/.style={-{Stealth[length=2.5mm]},thick}]
+\node[caja,fill=fondoazul,draw=azul,text width=2.3cm] (in) {\textbf{Entrada}\\ $p,q,N,\phi_0$\\ $\delta_x,\delta_y$\\ $M$ detecciones};
+\node[caja,fill=fondorojo,draw=rojo,text width=2.6cm,right=0.6cm of in] (sim) {\textbf{Simulador}\\ estado de Lissajous en base de Fock\\ evolución exacta};
+\node[caja,fill=fondoverde,draw=verde,text width=2.9cm,right=0.7cm of sim,yshift=1.1cm] (met) {\textbf{Métricas}\\ distancia $D$, fidelidad, información de Fisher};
+\node[caja,fill=fondoverde,draw=verde,text width=2.9cm,right=0.7cm of sim,yshift=-1.1cm] (cnn) {\textbf{Fotos ruidosas}\\ $\to$ \textbf{red neuronal}\\ estima $\phi(t)$ y $\deff$};
+\node[caja,fill=fondoamarillo,draw=orange!70!black,text width=3.0cm,right=4.9cm of sim] (out) {\textbf{Salida}\\ tolerancia $\delta_{\max}(N,T_{\rm obs})$\\ error al estimar $\deff$ vs.\ cota de Cramér--Rao};
+\draw[flecha] (in) -- (sim);
+\draw[flecha] (sim.east) -- ++(0.3,0) |- (met.west);
+\draw[flecha] (sim.east) -- ++(0.3,0) |- (cnn.west);
+\draw[flecha] (met.east) -- ++(0.3,0) |- ($(out.west)+(0,0.2)$);
+\draw[flecha] (cnn.east) -- ++(0.3,0) |- ($(out.west)+(0,-0.2)$);
+\end{tikzpicture}
+\caption{Esquema del método propuesto (gráfico esquemático exigido en el póster).}
+\label{fig:metodo}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Entrada:} razón $p\!:\!q$, número de cuantos $N$, fase inicial $\phi_0$, desafinaciones
+$\delta_x,\delta_y$ y número de detecciones $M$ de un experimento simulado.
+\item \textbf{Procesamiento:} simulación exacta del estado, métricas cuantitativas y una red neuronal que
+lee imágenes ruidosas.
+\item \textbf{Salida:} (i) un criterio de tolerancia: cuánta desafinación se admite para ver la figura
+durante un tiempo dado; (ii) un estimador de $\deff$ a partir de imágenes, comparado con el límite teórico.
+\end{itemize}
+
+\subsection{Paso 1: reproducción del artículo}\label{sec:paso1}
+
+\textbf{Qué se reproduce:} Figs.~15, 16, 20, 23, 24 y~26 del artículo (densidad y corriente), fijando
+$N$ explícitamente. Ya está hecho (Figs.~\ref{fig:isotropo} y~\ref{fig:aniso}).
+
+\textbf{Cómo se calcula:} se construyen las funciones $\varphi_n$ con una recurrencia estable (sin
+calcular polinomios de Hermite grandes), se suman según la Ec.~\eqref{eq:estado} y la corriente se calcula
+con derivadas exactas de la base. Los factoriales se manejan con logaritmos para evitar desbordamientos.
+
+\textbf{Criterios de validación} (lo que la guía exige para no confundir física con error numérico):
+\begin{itemize}
+\item Ortonormalidad de la base: error $<10^{-13}$.
+\item Norma $\int\rho=1$ con error $<10^{-9}$.
+\item $\nabla\cdot\mathbf J\approx0$ (error relativo $\sim10^{-3}$, limitado por la malla).
+\item $\Delta E=0$ en el estado proyectado: está en un solo nivel.
+\item Convergencia al refinar la malla.
+\item Coincidencia con la predicción analítica de la precesión: $1-F<10^{-15}$.
+\end{itemize}
+
+\subsection{Paso 2: resultado analítico}
+
+Derivación de la Sec.~\ref{sec:resultado}: precesión exacta, combinación $\deff$, período $\Tprec$,
+comparación con el caso clásico y simetría $\rho(\phi)=\rho(-\phi)$. Ya está hecho.
+
+\subsection{Paso 3: tolerancia de afinación}\label{sec:tolerancia}
+
+Para decir ``la figura cambió'' hace falta una medida numérica. Usamos la \textbf{distancia de variación
+total} entre dos densidades:
+\begin{equation}
+D(\rho_1,\rho_2)=\frac12\int|\rho_1-\rho_2|\,\dd x\,\dd y\ \in[0,1].
+\end{equation}
+\textbf{Interpretación sencilla:} con una sola detección de posición, la mejor probabilidad de adivinar cuál
+de las dos figuras se tenía es $\tfrac12(1+D)$. Si $D=0$ son indistinguibles; si $D=1$ se distinguen con
+una sola detección.
+
+Definimos $\Delta\phi_{\rm tol}$ como el giro de fase que produce $D=0.2$ (Fig.~\ref{fig:tolerancia}).
+Resultados preliminares para 1:1:
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$N$ & 5 & 10 & 20 & 40\\
+\midrule
+$\Delta\phi_{\rm tol}$, estado estático ($\phi_0=0$) & 0.55 & 0.39 & 0.28 & 0.20\\
+$\Delta\phi_{\rm tol}$, $\phi_0=\pi/4$ & 0.31 & 0.23 & 0.17 & 0.12\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Lectura:} $\Delta\phi_{\rm tol}\propto N^{-1/2}$. Con más cuantos la figura se parece más a la
+curva clásica, pero sus franjas son más finas y se vuelve más sensible. Hay una tensión entre ``más
+clásica'' y ``más robusta''.
+
+\textbf{Criterio de tolerancia.} Como $\phi$ gira a ritmo $\deff/q$, para que la figura se vea igual
+durante un tiempo $T_{\rm obs}$:
+\begin{equation}
+\boxed{|\deff|\ \lesssim\ \frac{q\,\Delta\phi_{\rm tol}(N)}{T_{\rm obs}}}
+\end{equation}
+\textbf{Ejemplo:} 1:1, $N=10$, estado estático, observando durante 1000 períodos ($T_{\rm obs}=2\pi\cdot1000/\omega_0$):
+$|\deff|/\omega_0\lesssim0.39/6283\approx6\times10^{-5}$. La razón de frecuencias debe ser correcta en unas
+6 partes en cien mil.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/fig11_tolerancia.pdf}
+\caption{Izquierda: distancia entre la figura inicial y la girada, en función del giro, para varios $N$.
+Derecha: giro tolerable (umbral $D=0.2$) frente a $N$, con pendiente $-1/2$.}
+\label{fig:tolerancia}
+\end{figure}
+
+\subsection{Paso 4: la figura como sensor y la red neuronal}\label{sec:sensor}
+
+\textbf{Idea.} Si la figura gira según $\deff$, medir cuánto giró permite estimar $\deff$.
+
+\textbf{Información de Fisher.} Mide cuánta información trae cada detección sobre un parámetro. Para
+detecciones de posición y el parámetro $\phi$:
+\begin{equation}
+\mathcal F_\phi^{\rm pos}=\int\frac{(\partial_\phi\rho)^2}{\rho}\,\dd x\,\dd y .
+\end{equation}
+Si la figura cambia mucho al cambiar $\phi$, $\partial_\phi\rho$ es grande y hay mucha información. La
+mecánica cuántica pone un techo, la \textbf{información de Fisher cuántica}, que para nuestro estado vale
+$\mathcal F^Q_\phi=4q^2\,\mathrm{Var}(K)$ (para 1:1 con $|\xi|=1$, $\mathcal F^Q=N$).
+
+\textbf{Cota de Cramér--Rao.} Ningún método puede estimar mejor que
+\begin{equation}
+\Delta\phi\ \ge\ \frac{1}{\sqrt{M\,\mathcal F_\phi}}
+\qquad\Longrightarrow\qquad
+\Delta\deff\ \ge\ \frac{q}{t\,\sqrt{M\,\mathcal F_\phi}},
+\end{equation}
+donde $M$ es el número de detecciones y $t$ el tiempo de lectura (usando $\deff=q\,(\phi-\phi_0)/t$).
+
+\textbf{Resultados preliminares} (Fig.~\ref{fig:fisher}): la posición recoge cerca del 58\,\% del techo
+cuántico en la mejor fase de trabajo, y la información crece proporcional a $N$. En $\phi_0=0$ la
+información es cero, por la simetría $\rho(\phi)=\rho(-\phi)$.
+
+\textbf{Ejemplo:} $N=10$, mejor fase ($\mathcal F\approx5.8$), $M=10^4$ detecciones, lectura tras 1000
+períodos: $\Delta\phi\ge4\times10^{-3}$ rad y $\Delta\deff/\omega_0\ge7\times10^{-7}$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/fig12_fisher.pdf}
+\caption{Izquierda: fracción del techo cuántico que da una detección de posición, según la fase de
+trabajo. Derecha: la información crece $\propto N$. La escala $1/\sqrt N$ por detección es el límite
+cuántico estándar típico de los estados coherentes SU(2).}
+\label{fig:fisher}
+\end{figure}
+
+\textbf{La red neuronal.} Un experimento no ve $\rho$: registra detecciones sueltas de posición, que forman
+una imagen ruidosa (Fig.~\ref{fig:ruido}). Proponemos una \textbf{red neuronal convolucional} (CNN, un
+tipo de red diseñada para imágenes) que:
+\begin{enumerate}
+\item reciba histogramas de $M$ detecciones, generados con nuestro simulador (datos de entrenamiento
+ilimitados y con la respuesta correcta conocida);
+\item estime la fase $\phi$ (en el intervalo $[0,\pi/q]$, por la simetría $\phi\to-\phi$);
+\item con imágenes en varios tiempos, ajuste una recta a $\phi(t)$ y obtenga $\deff$ de la pendiente.
+\end{enumerate}
+\textbf{Cómo se evalúa:} su error se compara con la cota de Cramér--Rao. Esto da un criterio objetivo de si
+la red funciona bien.
+
+\textbf{¿Por qué una red y no solo una fórmula?} El estimador de máxima verosimilitud alcanza la cota si el
+modelo es perfecto, y lo usaremos como referencia. La red se justifica porque en un experimento hay efectos
+que el modelo no describe: resolución finita del detector, desenfoque, ruido de fondo, $N$ no del todo
+definido. Una red entrenada con esas imperfecciones puede ser más robusta. Esa comparación es parte de
+la propuesta, no algo que demos por supuesto.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig13_fotos_ruidosas.pdf}
+\caption{Lo que vería un experimento: histogramas de $M$ detecciones de posición para 1:1, $N=10$,
+$\phi=\pi/6$. Estas imágenes son la entrada de la red neuronal.}
+\label{fig:ruido}
+\end{figure}
+
+\subsection{Comparación con el enfoque original}
+
+\begin{table}[H]
+\centering
+\caption{Comparación entre el artículo y nuestra propuesta.}\label{tab:comparacion}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+ & \textbf{Russo (2024)} & \textbf{Nuestra propuesta}\\
+\midrule
+Afinación & Exacta, supuesta sin discutir & Desafinación $\delta_x,\delta_y$ controlada\\
+Dinámica & Trivial (fase global) & Precesión exacta, período $\Tprec$, fidelidad\\
+Clásico vs.\ cuántico & Solo el caso exacto & También el casi afinado (análogo cuántico de su Fig.~5)\\
+Franjas y corriente & Descripción visual & Distancia $D$, fidelidad, información de Fisher\\
+Laboratorio & ``Pendiente'' & Tolerancia $\delta_{\max}(N,T_{\rm obs})$ y estimación desde imágenes ruidosas\\
+Métodos & Analítico y gráficas & Analítico + simulación validada + red neuronal evaluada contra Cramér--Rao\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Ventajas:} precisión (resultado exacto, verificado a $10^{-16}$), escalabilidad (todo vive en una
+base de dimensión $N+1$, corre en un portátil para $N\sim50$) y aplicabilidad (da números concretos para
+diseñar un experimento).
+
+\subsection{Cronograma}\label{sec:cronograma}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Semanas} & \textbf{Actividad}\\
+\midrule
+1--3 & Reproducción y validación (hecho en versión preliminar)\\
+3--5 & Resultado analítico completo y redacción (hecho en versión preliminar)\\
+5--8 & Métricas, mapas de tolerancia en $(N,\deff)$ para 1:1, 1:2, 2:3\\
+8--11 & Generador de datos, entrenamiento de la red, comparación con Cramér--Rao\\
+11--14 & Redacción del artículo y revisión\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Limitaciones (decirlas antes de que las pregunten)}
+
+\begin{itemize}
+\item Solo tratamos desafinación lineal. La anarmonicidad haría que la energía extra dependa de $K^2$, y
+entonces el estado sí \emph{sale} de la familia (se emborrona y luego reaparece). Es la extensión natural.
+\item No incluimos decoherencia: eso exige el formalismo de sistemas abiertos (nivel D de la guía).
+\item No resolvemos cómo preparar el estado; usamos la preparación por medición de energía como modelo
+idealizado.
+\item La corriente $\mathbf J$ no se mide directamente; nuestras métricas usan solo la densidad, que sí es
+observable.
+\end{itemize}
+
+% =====================================================================
+\section{Delimitación según la guía del profesor}\label{sec:delimitacion}
+
+\subsection{Ficha de delimitación}
+
+\begin{longtable}{@{}p{0.24\textwidth} p{0.7\textwidth}@{}}
+\toprule
+\textbf{Elemento} & \textbf{En nuestro problema}\\
+\midrule
+\endhead
+Artículo & E.\,J.~Russo, \emph{Quantum Lissajous Figures via Projection}, arXiv:2405.12291 (2024).\\
+Fenomenología & Estados estacionarios cuya densidad reproduce las figuras de Lissajous clásicas, con
+interferencia y vórtices de probabilidad; su evolución cuando el oscilador está desafinado.\\
+Objeto de estudio & Una partícula sin espín, de masa $m$, en un potencial armónico 2D con frecuencias
+$\omega_x=q\omega_0+\delta_x$, $\omega_y=p\omega_0+\delta_y$. Realizaciones idealizadas: ion atrapado,
+electrón en un punto cuántico.\\
+Entorno & Despreciado (sistema cerrado). Supone $T_{\rm obs}\ll\tau_\phi$ (tiempo de decoherencia).\\
+Sistema de referencia & Marco inercial, plano 2D, coordenadas cartesianas con origen en el mínimo del
+potencial y ejes en las direcciones principales. Dominio $\mathbb R^2$.\\
+Observador & Conceptual: el laboratorio idealizado que prepara el estado y registra posiciones.\\
+Preparación & Estado coherente $\ket{\alpha,\beta}$ seguido de una medición de energía con resultado
+$E_N$ (regla de Lüders); resultado: estado~\eqref{eq:estado}.\\
+Espacio de Hilbert & $\mathcal H=L^2(\mathbb R^2)\cong L^2(\mathbb R)\otimes L^2(\mathbb R)$. Sin espín,
+una partícula: no hay simetrización.\\
+Dinámica & $\Hop$ de la Ec.~\eqref{eq:E2D}, independiente del tiempo, autoadjunto, evolución unitaria
+$e^{-i\Hop t/\hbar}$.\\
+Aparatos de medida & Detector de posición ($\hat x,\hat y$, espectro continuo): da $\rho$. Medidor de
+energía ($\Hop$, espectro discreto): parte de la preparación. Contadores de cuantos
+($\hat n_x,\hat n_y$, espectro discreto): dan $P_K$.\\
+Representación & Base de Fock (energía) para construir y evolucionar; posición para visualizar.
+Momento angular (Schwinger) solo en 1:1, donde hay simetría SU(2).\\
+Resultados a reproducir & Figs.~15, 16, 20, 23, 24 y~26 del artículo.\\
+Observables adicionales & $D$, fidelidad, $\mathcal F^{\rm pos}_\phi$, $\mathcal F^Q_\phi$,
+$\Delta x\,\Delta p_x$, $\langle\hat L_z\rangle$.\\
+Validación & Norma, $\nabla\cdot\mathbf J\approx0$, convergencia, coincidencia con la predicción analítica.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Escalas y régimen}\label{sec:escalas}
+
+\begin{table}[H]
+\centering
+\caption{Escalas del problema con dos ejemplos de orden de magnitud.}
+\begin{tabularx}{\textwidth}{@{}l l X X@{}}
+\toprule
+\textbf{Escala} & \textbf{Expresión} & \textbf{Ion $^{40}$Ca$^+$, $\omega_0=2\pi\times1$ MHz} & \textbf{Electrón en punto cuántico de GaAs, $\hbar\omega_0=3$ meV}\\
+\midrule
+Longitud & $\ell_0=\sqrt{\hbar/m\omega_0}$ & $\approx16$ nm & $\approx20$ nm\\
+Tamaño de la figura & $\sim\ell_0\sqrt{2Np}$ & $\sim70$ nm ($N=10$) & $\sim90$ nm ($N=10$)\\
+Energía & $\hbar\omega_0$ & $\approx4$ neV & 3 meV\\
+Tiempo & $2\pi/\omega_0$ & 1 $\mu$s & $\approx1.4$ ps\\
+Precesión & $\Tprec=2\pi/|\deff|$ & 1 s si $|\deff|=10^{-6}\omega_0$ & $1.4\ \mu$s si $|\deff|=10^{-6}\omega_0$\\
+No relatividad & $N\hbar\omega_0/mc^2$ & $\sim10^{-18}$ & $\sim10^{-6}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Escala de acción.} Por período, $S/\hbar\sim E\,T/\hbar\sim2\pi\left(Npq+\tfrac{q+p}{2}\right)$.
+El número de cuantos $N$ es el parámetro semiclásico: con $N$ grande la densidad se parece más a la curva
+clásica. Pero las franjas de interferencia persisten, y eso es lo que hace necesario el tratamiento
+cuántico: no basta decir ``es pequeño''.
+
+\textbf{Coherencia.} La superposición de las $N+1$ componentes debe mantenerse coherente. Si se pierde, se
+obtiene una mezcla y desaparecen las franjas. Suponemos $T_{\rm obs}\ll\tau_\phi$.
+
+\subsection{Aproximaciones}
+
+\begin{table}[H]
+\centering
+\caption{Aproximaciones, su parámetro pequeño y su origen.}\label{tab:aprox}
+\begin{tabularx}{\textwidth}{@{}X p{0.33\textwidth} p{0.25\textwidth}@{}}
+\toprule
+\textbf{Aproximación} & \textbf{Parámetro pequeño} & \textbf{Origen}\\
+\midrule
+Régimen no relativista & $N\hbar\omega_0/mc^2\ll1$ & Artículo (implícita)\\
+Potencial exactamente cuadrático & anarmonicidad $\lambda\ell_0^4/\hbar\omega_0\ll1$ & Artículo y nosotros\\
+Desafinación pequeña & $|\delta_{x,y}|/\omega_0\ll1$ & Nosotros (solo para interpretar; el resultado es exacto)\\
+Sistema aislado & $T_{\rm obs}/\tau_\phi\ll1$ & Artículo y nosotros\\
+Sin espín ni campos externos & -- & Artículo\\
+Malla finita y base truncada & errores de discretización $\ll1$ & Nosotros (numérica)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cuidado}
+El resultado de la precesión es \textbf{exacto} para cualquier $\delta$; no usa teoría de perturbaciones.
+La condición $|\delta|\ll\omega_0$ solo hace falta para que la comparación con la curva clásica
+(promediando un ciclo rápido) tenga sentido y para que la figura cambie lentamente.
+\end{cuidado}
+
+\subsection{Incertidumbre}
+
+La guía pide verificar relaciones de incertidumbre. El estado coherente cumple $\Delta x\,\Delta p_x=\hbar/2$
+(mínimo). El estado proyectado no: es una superposición extendida a lo largo de la curva, con
+$\Delta x\,\Delta p_x>\hbar/2$. Calcularlo y compararlo es una tarea corta para la etapa de reproducción.
+
+% =====================================================================
+\section{Artículo propuesto y revista}\label{sec:articulopropuesto}
+
+\textbf{Título tentativo:} \emph{Precession and detuning tolerance of quantum Lissajous states in
+near-commensurate oscillators}.
+
+\textbf{Autores:} \IntA, \IntB\ y John Hernán Díaz Forero (tutor), Universidad Distrital Francisco José de Caldas.
+
+\begin{copiar}[title={Resumen del artículo propuesto (borrador, 190 palabras)}]
+Las figuras de Lissajous cuánticas, obtenidas al proyectar un estado coherente de dos modos sobre un nivel
+degenerado del oscilador armónico bidimensional, son estados estacionarios cuya densidad de probabilidad
+reproduce las órbitas clásicas de frecuencias conmensurables. Su estacionariedad depende de que la razón de
+frecuencias sea exactamente racional, condición que ningún sistema físico cumple. En este trabajo
+estudiamos su evolución en un oscilador ligeramente desafinado. Demostramos que el estado permanece dentro
+de la familia de Lissajous y precesa a través de ella con una tasa $\deff/q$, idéntica a la del oscilador
+clásico casi conmensurable, donde $\deff=p\delta_x-q\delta_y$ depende solo del error en la razón de
+frecuencias. Cuantificamos la distinguibilidad de los patrones mediante la distancia de variación total y
+obtenemos una tolerancia de fase que decrece como $N^{-1/2}$ con el número de cuantos. Mostramos que la
+información de Fisher de las detecciones de posición crece linealmente con $N$, lo que permite usar el
+propio patrón como sensor de desafinación, y evaluamos una red neuronal convolucional que estima la
+desafinación a partir de imágenes ruidosas frente a la cota de Cramér--Rao. Los resultados establecen
+criterios concretos para la observación experimental de estos estados.
+\end{copiar}
+
+\textbf{Secciones:}
+\begin{enumerate}
+\item Introducción: Lissajous clásico y cuántico; qué falta en la literatura (afinación exacta).
+\item Estados de Lissajous cuánticos por proyección (resumen del formalismo de Russo).
+\item Precesión en el oscilador desafinado: derivación exacta, $\deff$, comparación clásica, simetría.
+\item Tolerancia: distancia de variación total, $\Delta\phi_{\rm tol}(N)$, criterio $\delta_{\max}$.
+\item El patrón como sensor: información de Fisher clásica y cuántica, cota de Cramér--Rao.
+\item Estimación con redes neuronales a partir de detecciones simuladas.
+\item Discusión: plataformas experimentales, anarmonicidad y decoherencia como extensiones.
+\item Conclusiones y perspectivas.
+\end{enumerate}
+
+\textbf{Revista sugerida.} Entre las opciones que dio el profesor:
+\begin{itemize}
+\item \textbf{Physica Scripta} (IOP), si se presenta como artículo de investigación: tiene resultado
+analítico nuevo, simulaciones y estimación.
+\item \textbf{American Journal of Physics} o la \textbf{Revista Mexicana de Física} (sección de educación),
+si se enfatiza el valor didáctico: correspondencia clásico--cuántica, interferencia y corriente.
+\end{itemize}
+Antes de decidir hay que revisar en la página de cada revista su alcance, el tipo de artículo y el formato.
+
+% =====================================================================
+\section{Guion de la exposición y textos listos}\label{sec:guion}
+
+\subsection{Textos para copiar}\label{sec:textos}
+
+\begin{copiar}[title={Título}]
+¿Cuánto tolera una figura de Lissajous cuántica un oscilador desafinado?
+\end{copiar}
+
+\begin{copiar}[title={Introducción del póster (140 palabras)}]
+Cuando una partícula oscila en dos direcciones con frecuencias en razón entera dibuja una figura de
+Lissajous. Russo (2024) mostró que en mecánica cuántica existe una versión estacionaria de estas figuras: al
+filtrar un estado coherente y quedarse solo con las componentes de una misma energía, la probabilidad queda
+dibujada sobre toda la curva clásica, con franjas de interferencia y vórtices de probabilidad. Esta
+construcción descansa en que el oscilador esté perfectamente afinado, es decir, que la razón entre sus
+frecuencias sea exactamente racional, algo que ningún sistema real cumple. En este trabajo estudiamos qué
+ocurre cuando esa afinación falla. Mostramos que la figura cuántica no se destruye: gira entre formas de
+Lissajous al mismo ritmo que su análoga clásica. Proponemos cuantificar cuánta desafinación tolera su
+observación y usar la propia figura, con ayuda de una red neuronal, para medirla.
+\end{copiar}
+
+\begin{copiar}[title={Resumen para publicar en Teams (problema, contexto, pregunta, orientación)}]
+\textbf{Problema.} Las figuras de Lissajous cuánticas (Russo, arXiv:2405.12291) son estados estacionarios
+del oscilador armónico 2D cuya probabilidad se dibuja sobre la curva clásica. Su estacionariedad exige que
+la razón de frecuencias sea exactamente racional, condición que no se cumple en ningún sistema real.
+\textbf{Contexto físico.} Oscilador armónico bidimensional, estados coherentes, proyección sobre niveles
+degenerados, interferencia y corriente de probabilidad. \textbf{Pregunta científica.} ¿Cómo evoluciona una
+figura de Lissajous cuántica en un oscilador ligeramente desafinado, cuánta desafinación tolera su
+observación y puede usarse la propia figura para medirla? \textbf{Orientación.} Demostramos que la figura
+precesa exactamente al ritmo de la curva clásica casi afinada; proponemos cuantificar su tolerancia con
+métricas de distinguibilidad e información de Fisher, y estimar la desafinación a partir de imágenes
+ruidosas con una red neuronal evaluada contra la cota de Cramér--Rao.
+\end{copiar}
+
+\subsection{Guion minuto a minuto}
+
+\begin{longtable}{@{}p{0.12\textwidth} p{0.1\textwidth} p{0.7\textwidth}@{}}
+\toprule
+\textbf{Minuto} & \textbf{Quién} & \textbf{Qué decir (mirando el bloque del póster)}\\
+\midrule
+\endhead
+0--1 & A & Bloque 1. ``Dos oscilaciones perpendiculares con frecuencias en razón entera dibujan una figura
+de Lissajous. La pregunta del artículo es: ¿cómo se ve esto en cuántica?''\\
+1--2 & A & Bloque 2. ``El estado coherente es una bolita que recorre la curva. Russo filtra y se queda
+solo con una energía: la probabilidad queda quieta y dibujada sobre toda la curva.''\\
+2--3 & A & Bloque 3. ``Con fase cero, corriente nula y franjas; con fase $\pi/2$, vórtice sin franjas.
+En el caso isótropo es un estado coherente SU(2); en el anisótropo no.''\\
+\midrule
+3--5 & A & Bloque 3b. Revisión crítica: preprint, $N$ no reportado, todo cualitativo y, sobre todo, la
+degeneración exacta.\\
+5--7 & B & Bloque 4. Leer la frase del gap. Explicar con los corredores: la figura no se mueve porque
+todas las componentes tienen la misma energía, y eso solo pasa si el oscilador está afinado.\\
+7--9 & B & Bloque 4b. Por qué importa: ningún sistema real está afinado; el autor pide ir al laboratorio
+y no dice con qué precisión.\\
+9--12 & B & Bloque 5. Derivación: $E_K=E_0+\hbar\deff K$; el factor es una potencia $K$-ésima; gira $\xi$;
+$\phi(t)=\phi_0+\deff t/q$. Señalar la Fig.~\ref{fig:precesion}: la cuántica y la clásica coinciden.\\
+12--13 & B & Bloque 5b. Leer la pregunta científica. Mencionar la fidelidad (Fig.~\ref{fig:fidelidad}):
+se aleja del inicial pero nunca deja de ser Lissajous.\\
+\midrule
+13--15 & A & Bloque 6. Esquema entrada--procesamiento--salida.\\
+15--18 & A & Bloque 7. Tolerancia: distancia $D$, $\Delta\phi_{\rm tol}\propto N^{-1/2}$, ejemplo numérico
+de $6\times10^{-5}$.\\
+18--21 & A & Bloque 7. Sensor: información de Fisher, Cramér--Rao, fotos ruidosas, red neuronal y por
+qué se compara contra la cota.\\
+21--23 & B & Bloques 8 y 9. Tabla de comparación, artículo propuesto, revista, cronograma y limitaciones.\\
+\midrule
+23--25 & B & Cierre. ``Tres conclusiones: la figura cuántica gira como la clásica; más cuantos la hacen más
+clásica pero más frágil; la propia figura sirve para medir cuánto está desafinado el oscilador.''
+Reflexión: un supuesto ``técnico'' (afinación exacta) esconde física nueva.\\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\section{Banco de preguntas con respuestas}\label{sec:preguntas}
+
+\subsection*{Sobre el artículo}
+
+\textbf{1. ¿Por qué el estado proyectado es estacionario si el estado coherente no lo es?}\\
+Porque todas sus componentes tienen la misma energía. La evolución multiplica todo por la misma fase
+$e^{-iEt/\hbar}$, que es global y no se observa. El estado coherente mezcla energías distintas y sus
+términos de interferencia oscilan en el tiempo.
+
+\textbf{2. ¿Qué diferencia hay entre el estado ``semiclásico'' y el estado de Lissajous cuántico?}\\
+El semiclásico (coherente) es un paquete que recorre la curva en el tiempo. El cuántico está quieto y
+contiene la curva entera a la vez, con franjas de interferencia. El primero se parece a una foto
+instantánea de la partícula; el segundo, a una foto de larga exposición, pero con interferencia.
+
+\textbf{3. ¿Qué significa físicamente ``proyectar''?}\\
+Quedarse solo con la parte del estado que tiene una energía dada. Físicamente corresponde a medir la energía
+y obtener $E_N$ (regla de Lüders). Como el nivel es degenerado, el estado queda en una superposición, no en
+un solo autoestado.
+
+\textbf{4. ¿Por qué el caso anisótropo no es un estado coherente SU(2)?}\\
+Porque su Hamiltoniano contiene el término $(q-p)\hat J_3$, que rompe la simetría de rotación del caso
+isótropo. Los estados coherentes SU(2) se obtienen rotando un estado de referencia, y esa rotación ya no
+conserva la energía.
+
+\textbf{5. ¿Por qué 2:4 no se reduce a 1:2 en cuántica si clásicamente sí?}\\
+Porque cuánticamente el estado es una superposición coherente de dos estados fundamentales 1:2 con fases
+que son raíces de la unidad. Esa superposición produce interferencia nueva, que no existe clásicamente.
+
+\textbf{6. ¿Qué es un vórtice de probabilidad?}\\
+Una región donde la corriente de probabilidad circula en lazos cerrados. En un estado estacionario la
+corriente no tiene fuentes ni sumideros ($\nabla\cdot\mathbf J=0$), así que si no es cero debe circular.
+
+\textbf{7. ¿Por qué hay franjas cuando la corriente es cero?}\\
+Porque las dos ``corrientes'' opuestas (ir y volver por la misma línea) se superponen e interfieren. El
+patrón es como una onda estacionaria. Cuando la probabilidad circula en un solo sentido no hay ondas
+opuestas superpuestas y las franjas desaparecen.
+
+\textbf{8. ¿La corriente de probabilidad se puede medir?}\\
+No directamente: no existe un operador cuya regla de Born la dé. Se puede inferir de la fase (por ejemplo,
+con mediciones débiles o reconstruyendo la función de onda). Por eso nuestras métricas usan solo la
+densidad, que sí se mide con detecciones de posición.
+
+\subsection*{Sobre la física del gap}
+
+\textbf{9. Si el estado ya no es estacionario, ¿no se destruye la figura?}\\
+No. Esa es justamente la sorpresa: la energía extra es lineal en $K$, así que la evolución solo gira el
+parámetro $\xi$. El estado sigue siendo exactamente una figura de Lissajous, con otra fase. La fidelidad
+con la familia vale 1 todo el tiempo.
+
+\textbf{10. ¿Por qué solo importa $\deff=p\delta_x-q\delta_y$?}\\
+Porque lo que rompe la degeneración es el error en la \emph{razón} de frecuencias. Si ambas se desvían en
+proporción, la razón sigue siendo $q/p$ y nada cambia. $\deff$ mide ese error.
+
+\textbf{11. ¿Por qué la fase cuántica gira al mismo ritmo que la clásica?}\\
+Porque en ambos casos la desafinación agrega una fase que crece como $\delta t$ en el movimiento en $x$, y
+esa fase se traduce en un corrimiento de la fase relativa $\phi$ por el factor $p/q$. Es la correspondencia
+clásico--cuántica del artículo, extendida al caso casi afinado.
+
+\textbf{12. ¿Por qué no basta con decir ``la figura cambia de fase, eso ya está en el artículo''?}\\
+El artículo estudia figuras de distinta fase como estados separados; no dice que un oscilador desafinado
+recorra esa familia, a qué ritmo, con qué combinación de errores, ni cuánto tarda en notarse. Tampoco
+compara con el caso clásico casi afinado. Las preguntas de tolerancia y medición son nuevas.
+
+\textbf{13. ¿Qué pasaría con anarmonicidad?}\\
+La energía extra dependería de $K^2$. Ese término no se puede escribir como potencia $K$-ésima, así que el
+estado sí saldría de la familia: la figura se emborronaría y reaparecería más tarde (``revivals''). Lo
+dejamos fuera para mantener el problema acotado; es la extensión natural.
+
+\textbf{14. ¿Por qué la tolerancia baja con $N$?}\\
+Porque con más cuantos la figura tiene más franjas, más finas, y un giro pequeño basta para cambiarlas.
+Técnicamente, la sensibilidad a la fase crece con $\Delta K\propto\sqrt N$, así que la tolerancia va como
+$N^{-1/2}$.
+
+\textbf{15. Entonces, ¿más cuantos es mejor o peor?}\\
+Depende del objetivo. Para \emph{observar} la figura sin cambios, peor (menos tolerancia). Para
+\emph{medir} la desafinación, mejor (más información por detección). Es la misma sensibilidad vista desde
+dos lados.
+
+\textbf{16. ¿Por qué el estado estático es el más tolerante?}\\
+Por simetría de inversión temporal: $\rho(\phi)=\rho(-\phi)$. Alrededor de $\phi=0$ la densidad cambia
+solo a segundo orden, así que un giro pequeño casi no se nota. Por la misma razón, en $\phi=0$ la
+información de Fisher es cero y no sirve como sensor.
+
+\subsection*{Sobre la propuesta y la IA}
+
+\textbf{17. ¿Qué es la distancia de variación total y por qué esa?}\\
+Es $\tfrac12\int|\rho_1-\rho_2|$. Tiene interpretación operacional directa: con una detección, la mejor
+probabilidad de distinguir las dos figuras es $\tfrac12(1+D)$. Además está entre 0 y 1 y no depende de
+cómo se dibuje la figura.
+
+\textbf{18. ¿Por qué el umbral $D=0.2$?}\\
+Es una elección de criterio. Lo importante es que la tendencia $N^{-1/2}$ no depende del umbral; en el
+trabajo se mostrará para varios umbrales.
+
+\textbf{19. ¿Qué es la información de Fisher en palabras?}\\
+Cuánto cambia la distribución de resultados al cambiar el parámetro. Si cambia mucho, cada detección
+informa mucho sobre el parámetro. Su inverso fija el mínimo error posible (cota de Cramér--Rao).
+
+\textbf{20. ¿Para qué una red neuronal si ya tienen la fórmula?}\\
+La fórmula supone un modelo perfecto. En un experimento hay resolución finita, ruido de fondo, desenfoque.
+La red se entrena con esas imperfecciones simuladas. Además se evalúa contra la cota de Cramér--Rao, así
+que sabemos si funciona bien. El estimador de máxima verosimilitud sirve de referencia.
+
+\textbf{21. ¿Con qué datos se entrena la red?}\\
+Con imágenes generadas por nuestro simulador: se elige una fase, se calcula $\rho$, se sortean $M$
+detecciones y se hace el histograma. Así tenemos datos ilimitados con la respuesta correcta conocida.
+
+\textbf{22. ¿Por qué la red estima $\phi$ solo entre $0$ y $\pi/q$?}\\
+Porque la densidad es periódica en $\phi$ con período $2\pi/q$ y simétrica ($\rho(\phi)=\rho(-\phi)$).
+Fases fuera de ese intervalo producen las mismas imágenes y no se pueden distinguir.
+
+\textbf{23. ¿Es realizable en un semestre?}\\
+Sí. Todo vive en una base de dimensión $N+1$ y corre en un portátil. La reproducción y el resultado
+analítico ya están hechos en versión preliminar. Quedan las métricas sistemáticas y la red neuronal.
+
+\subsection*{Sobre la guía de delimitación}
+
+\textbf{24. ¿Cuál es el espacio de Hilbert?}\\
+$L^2(\mathbb R^2)$, que es $L^2(\mathbb R)\otimes L^2(\mathbb R)$. Una partícula sin espín, así que no hay
+simetrización.
+
+\textbf{25. ¿Quién es el observador y cuál es el aparato?}\\
+El observador es conceptual: el laboratorio idealizado que prepara y registra. El aparato principal es un
+detector de posición, cuyos resultados siguen la regla de Born con densidad $\rho$.
+
+\textbf{26. ¿Qué espectros aparecen?}\\
+$\Hop$, $\hat n_x$, $\hat n_y$: discretos ($\Hop$ degenerado si está afinado). $\hat x$, $\hat y$, $\hat p$:
+continuos, por lo que se habla de probabilidad en un intervalo.
+
+\textbf{27. ¿Qué pasa con el estado si se mide la posición?}\\
+Colapsa a una región pequeña y se pierde la figura. Por eso $\rho$ se reconstruye con muchas repeticiones
+(un ensamble), cada una con un estado recién preparado.
+
+\textbf{28. ¿Por qué es legítimo usar mecánica cuántica no relativista?}\\
+Porque la energía es muchísimo menor que $mc^2$: por ejemplo $\sim10^{-18}$ veces para un ion atrapado.
+
+\textbf{29. ¿Por qué el formalismo cuántico es necesario y no basta el clásico?}\\
+Por la fenomenología: franjas de interferencia, vórtices de probabilidad y superposiciones coherentes que no
+tienen análogo clásico. No es solo cuestión de tamaño.
+
+% =====================================================================
+\section{Glosario}\label{sec:glosario}
+
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=3pt]
+\item[Anisótropo / isótropo] Oscilador con frecuencias distintas / iguales en $x$ y $y$.
+\item[Base de Fock] Conjunto de estados $\ket{n_x,n_y}$ con número definido de cuantos en cada dirección.
+\item[Conmensurables] Frecuencias cuya razón es un número racional. La curva clásica se cierra.
+\item[Coprimos] Enteros sin divisores comunes (como 2 y 3). Definen los casos ``fundamentales''.
+\item[Corriente de probabilidad] $\mathbf J=\frac\hbar m\mathrm{Im}(\Psi^*\nabla\Psi)$: cómo fluye la
+probabilidad. La produce la variación espacial de la fase.
+\item[Cota de Cramér--Rao] Mínimo error posible al estimar un parámetro: $1/\sqrt{M\mathcal F}$.
+\item[Cuanto] Paquete de energía $\hbar\omega$ del oscilador.
+\item[Degeneración] Varios estados distintos con la misma energía.
+\item[Densidad de probabilidad] $\rho=|\Psi|^2$: dónde es probable encontrar la partícula.
+\item[Desafinación] Error $\delta$ en una frecuencia respecto del valor que hace exacta la razón.
+\item[$\deff$] Combinación $p\delta_x-q\delta_y$: mide el error en la razón de frecuencias.
+\item[Distancia de variación total] $D=\frac12\int|\rho_1-\rho_2|$: qué tan distinguibles son dos
+distribuciones con una medición.
+\item[Ecuación de continuidad] $\partial_t\rho+\nabla\cdot\mathbf J=0$: la probabilidad se conserva localmente.
+\item[Esfera de Bloch] Representación geométrica de estados de espín (o de SU(2)) como puntos de una esfera.
+\item[Estacionario] Estado cuya densidad no cambia en el tiempo.
+\item[Estado coherente] Estado con $\hat a\ket\alpha=\alpha\ket\alpha$; paquete gaussiano que se mueve como
+una partícula clásica.
+\item[Estado coherente SU(2)] Análogo del estado coherente para momento angular: un espín ``apuntando'' en
+una dirección.
+\item[Estado de Fock] Estado con número definido de cuantos, $\ket n$.
+\item[Estado estático] Estado estacionario con $\mathbf J=0$; muestra franjas nítidas.
+\item[Estado vórtice] Estado estacionario con $\mathbf J\neq0$ circulando en lazos cerrados.
+\item[Fase global / relativa] Global: factor común a todo el estado, no observable. Relativa: diferencia
+entre componentes, produce interferencia.
+\item[Fidelidad] $|\braket{\Psi_1}{\Psi_2}|^2$: cuánto se parecen dos estados.
+\item[Figura de Lissajous] Curva que dibuja un oscilador 2D con frecuencias conmensurables.
+\item[Información de Fisher] Cuánta información sobre un parámetro trae cada medición.
+\item[Información de Fisher cuántica] Máximo de la información de Fisher sobre todas las mediciones posibles.
+\item[Interferencia] Término $2\mathrm{Re}(\Psi_1^*\Psi_2)$ de una superposición; produce franjas.
+\item[Inversión temporal] Operación $\Psi\to\Psi^*$; invierte corrientes y deja igual la densidad.
+\item[Límite cuántico estándar] Error de estimación que escala como $1/\sqrt N$; típico de estados coherentes.
+\item[Mezcla incoherente] Combinación estadística de estados sin fase definida entre ellos; no interfiere.
+\item[Operadores escalera] $\hat a$, $\ad$: quitan o agregan un cuanto.
+\item[Precesión] Giro lento y continuo de la fase de la figura debido a la desafinación.
+\item[Preprint] Artículo publicado sin revisión por pares (en este caso, en arXiv).
+\item[Proyector] Operador que conserva la parte de un estado con cierta propiedad y elimina el resto.
+\item[Raíces de la unidad] Números $e^{2\pi ik/m}$, $k=0,\dots,m-1$; aparecen en los armónicos superiores.
+\item[Realización de Schwinger] Forma de construir operadores de momento angular con dos osciladores.
+\item[Red neuronal convolucional] Red neuronal especializada en imágenes; aprende a extraer patrones.
+\item[Regla de Born] La probabilidad de un resultado es el cuadrado del módulo de la amplitud.
+\item[Regla de Lüders] Estado tras una medición proyectiva: proyectado y normalizado; conserva
+superposiciones dentro de un valor degenerado.
+\item[Revival] Reaparición del estado inicial tras un tiempo de evolución.
+\item[Semiclásico] Régimen donde lo cuántico se parece a lo clásico, típicamente con muchos cuantos.
+\item[SU(2)] Grupo de simetría de las rotaciones de espín; describe la simetría del oscilador isótropo.
+\item[Superposición coherente] Suma de estados con fases definidas; produce interferencia.
+\item[Unidades $\hbar=m=\omega_0=1$] Convención del notebook: longitudes en $\ell_0$, tiempos en $1/\omega_0$.
+\end{description}
+
+% =====================================================================
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em]
+\item E.~J.~Russo, \emph{Quantum Lissajous Figures via Projection}, tesis de maestría, Rochester Institute
+of Technology (2024). arXiv:2405.12291.
+\item Y.~F.~Chen y K.~F.~Huang, ``Vortex structure of quantum eigenstates and classical periodic orbits in
+two-dimensional harmonic oscillators'', J.~Phys.~A \textbf{36}, 7751 (2003). DOI: 10.1088/0305-4470/36/28/305.
+\item K.~J.~Górska, A.~J.~Makowski y S.~T.~Dembiński, ``Correspondence between some wave patterns and
+Lissajous figures'', J.~Phys.~A \textbf{39}, 13285 (2006). DOI: 10.1088/0305-4470/39/42/006.
+\item M.~S.~Kumar y B.~Dutta-Roy, ``Commensurate anisotropic oscillator, SU(2) coherent states and the
+classical limit'', J.~Phys.~A \textbf{41}, 075306 (2008). DOI: 10.1088/1751-8113/41/7/075306; arXiv:0710.1199.
+\item J.~Moran y V.~Hussin, ``Coherent states for the isotropic and anisotropic 2D harmonic oscillators'',
+Quantum Rep. \textbf{1}, 260 (2019). DOI: 10.3390/quantum1020023.
+\item F.~T.~Arecchi, E.~Courtens, R.~Gilmore y H.~Thomas, ``Atomic coherent states in quantum optics'',
+Phys.~Rev.~A \textbf{6}, 2211 (1972). DOI: 10.1103/PhysRevA.6.2211.
+\item S.~L.~Braunstein y C.~M.~Caves, ``Statistical distance and the geometry of quantum states'',
+Phys.~Rev.~Lett. \textbf{72}, 3439 (1994). DOI: 10.1103/PhysRevLett.72.3439.
+\item C.~C.~Gerry y P.~L.~Knight, \emph{Introductory Quantum Optics}, Cambridge University Press (2005).
+\item J.~J.~Sakurai y J.~Napolitano, \emph{Modern Quantum Mechanics}, Cambridge University Press.
+\item J.~H.~Díaz Forero, \emph{Guía para la delimitación y formulación del problema a partir de un
+artículo}, Mecánica Cuántica Avanzada, Universidad Distrital (2026-II).
+\end{enumerate}
+
+\end{document}

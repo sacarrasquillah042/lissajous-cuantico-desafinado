@@ -1,0 +1,17 @@
+# Núcleo numérico
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+# Notebook
+jupyterlab>=4.0
+ipykernel>=6.0
+nbformat>=5.9
+nbconvert>=7.0
+# Red neuronal (en Linux la rueda de PyPI ya trae soporte CUDA)
+torch>=2.2
+scikit-learn>=1.3
+# Utilidades
+segno>=1.6
+pytest>=8.0
+# Paquete local en modo editable
+-e .
