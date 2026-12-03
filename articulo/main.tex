@@ -1,0 +1,549 @@
+% =====================================================================
+%  Figuras de Lissajous cuánticas en un oscilador desafinado
+%  Examen final - Mecánica Cuántica Avanzada 2026-II, Universidad Distrital
+%  Compilar con pdfLaTeX (Overleaf: Menú -> Compiler -> pdfLaTeX)
+%
+%  Los números en rojo \PEND{...} se reemplazan con las salidas de los scripts
+%  (resultados/*.json). Antes de entregar no debe quedar ninguno.
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlocalecaption{spanish}{table}{Tabla}
+\graphicspath{{figuras/}}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.8}
+
+% ---------- macros ----------
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\newcommand{\deff}{\delta_{\mathrm{ef}}}
+\newcommand{\Tprec}{T_{\mathrm{prec}}}
+\newcommand{\FQ}{\mathcal{F}^{Q}}
+\newcommand{\Fpos}{\mathcal{F}^{\mathrm{pos}}}
+\newcommand{\PEND}[1]{\textcolor{red}{[#1]}}
+
+\title{\textbf{Figuras de Lissajous cuánticas en un oscilador desafinado:\\
+precesión, tolerancia y estimación de la desafinación}}
+\author{Sergio A. Carrasquilla H.\thanks{\texttt{sacarrasquillah@udistrital.edu.co}}
+\quad Camila Pérez A.\thanks{\texttt{campereza@udistrital.edu.co}}\\[2pt]
+\small Programa de Física, Facultad de Ciencias Matemáticas y Naturales\\
+\small Universidad Distrital Francisco José de Caldas, Bogotá, Colombia\\[2pt]
+\small Mecánica Cuántica Avanzada 2026-II --- Prof.\ John Hernán Díaz Forero}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+Los estados de Lissajous cuánticos se obtienen proyectando un estado coherente de dos modos
+de un oscilador armónico bidimensional sobre un subespacio degenerado de energía; su densidad
+de probabilidad es estacionaria y se concentra sobre la figura de Lissajous clásica
+[Russo, arXiv:2405.12291]. Esa construcción exige que la razón de frecuencias sea exactamente
+racional. Estudiamos qué ocurre cuando no lo es. Mostramos analíticamente que, con
+$\omega_x=q\omega_0+\delta_x$ y $\omega_y=p\omega_0+\delta_y$, el estado proyectado no se
+destruye sino que \emph{precesa} dentro de la misma familia, con fase
+$\phi(t)=\phi_0+\deff t/q$, desafinación efectiva $\deff=p\delta_x-q\delta_y$ y periodo
+$\Tprec=2\pi/|\deff|$, la misma ley que la curva clásica casi conmensurable; la evolución
+numérica exacta lo confirma con error $<10^{-12}$ en los casos 1:1, 1:2 y 2:3. Cuantificamos
+la tolerancia a la desafinación con la distancia de variación total entre densidades:
+el giro de fase que hace distinguible la figura escala como $N^{-1/2}$ con el número de
+cuantos. Finalmente, tratamos la propia figura como sensor: con $M$ detecciones de posición,
+la máxima verosimilitud alcanza la cota de Cramér--Rao y una red neuronal convolucional queda
+a un factor $\approx 1.2$ de ella; la información de posición recupera cerca del $58\,\%$ de la
+información de Fisher cuántica. El código y los datos son reproducibles en un repositorio público.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} oscilador armónico anisótropo, estados coherentes,
+figuras de Lissajous, desafinación, información de Fisher, redes neuronales.
+
+% =====================================================================
+\section{Introducción}
+
+\subsection{Antecedentes}
+Cuando una partícula oscila en dos direcciones perpendiculares con frecuencias en razón
+racional $p\!:\!q$, su trayectoria es una figura de Lissajous cerrada. En mecánica cuántica,
+los estados estacionarios del oscilador anisótropo son cuadrículas de Hermite--Gauss que no
+se parecen a esas curvas; para recuperar la correspondencia clásica hay que superponer estados
+de la misma energía con pesos y fases adecuados. Esta idea tiene una larga historia en el caso
+isótropo, ligada a los estados coherentes de SU(2)~\cite{arecchi1972} y a su relación con órbitas
+clásicas~\cite{chen2003}, y se ha observado en óptica como modos láser estructurados en cavidades
+degeneradas, cuyos patrones transversales se localizan sobre figuras de Lissajous~\cite{lin2012}.
+
+Russo~\cite{russo2024} propuso una construcción sistemática: partir de un estado coherente de dos modos
+$\ket{\alpha,\beta}$ y proyectarlo sobre un subespacio degenerado de energía fija. El
+resultado, que llamaremos \emph{estado de Lissajous}, tiene una densidad estacionaria repartida
+sobre toda la curva clásica, con franjas de interferencia cuando la corriente de probabilidad se
+anula y vórtices de probabilidad cuando no. El mismo grupo publicó después una versión en
+formato de artículo~\cite{russo2026} que cubre los casos isótropo y anisótropo coprimo, analiza las
+singularidades de fase y caracteriza el vórtice por la condición $\mathbf J\neq 0$,
+$\nabla\!\cdot\!\mathbf J=0$.
+
+\subsection{Revisión crítica y vacío}
+Ambos trabajos~\cite{russo2024,russo2026} suponen una razón de frecuencias \emph{exactamente} conmensurable y
+estudian estados estacionarios. Ninguno discute qué le ocurre al estado proyectado cuando las
+frecuencias se desvían ligeramente de la razón exacta, situación inevitable en cualquier
+realización (una trampa de iones, una cavidad óptica, un punto cuántico), ni ofrece una
+métrica cuantitativa de cuándo la figura sigue siendo ``la misma''. El caso casi conmensurable
+sí se ha estudiado, pero en otros objetos: Keski-Rahkonen \emph{et al.}~\cite{keski2019} analizan
+\emph{estados propios} de un oscilador anisótropo perturbado y muestran que las ``cicatrices
+de Lissajous'' se debilitan al alejarse de la razón racional, sin abordar dinámica ni estados
+proyectados; la óptica de cavidades casi degeneradas~\cite{lin2012} muestra el análogo clásico de modos
+transversales, sin el formalismo de proyección. En el caso isótropo, la evolución de un estado
+coherente SU(2) bajo un término $J_3$ es la precesión de Larmor~\cite{arecchi1972}, de modo que una parte de
+lo que sigue es conocida; el caso anisótropo $p\neq q$ no es SU(2)-coherente~\cite{russo2024} y no se ha
+tratado.
+
+Buscamos el vacío en arXiv, Google Scholar y las revistas de APS, IOP y Optica con
+combinaciones de \emph{Lissajous coherent states}, \emph{quantum Lissajous}, \emph{detuning},
+\emph{near-commensurate}, \emph{quasi-degenerate} y \emph{Fisher information}, y revisamos los
+trabajos que citan a~\cite{russo2024,russo2026} (búsqueda del 2 de diciembre de 2026; el detalle está en el
+repositorio). No encontramos ningún estudio de la dinámica de estados de Lissajous proyectados
+bajo desafinación, de su tolerancia, ni de la estimación de la desafinación a partir del
+patrón. Como recuerdan las pautas del curso, la ausencia en una búsqueda no prueba el vacío;
+lo presentamos acotado a esos tres aspectos.
+
+\subsection{Pregunta y objetivos}
+\textbf{Pregunta de investigación.} \emph{¿Cómo evoluciona un estado de Lissajous proyectado
+cuando las frecuencias del oscilador se desafinan ligeramente, cuánta desafinación tolera antes
+de ser distinguible y con qué precisión puede estimarse la desafinación a partir de detecciones
+de posición?}
+
+\noindent Objetivos: (i) reproducir los estados de~\cite{russo2024} en los casos 1:1, 1:2 y 2:3;
+(ii) derivar y verificar numéricamente la evolución bajo desafinación; (iii) definir y calcular
+una tolerancia operativa; (iv) estimar la desafinación con máxima verosimilitud (MLE) y con una
+red neuronal convolucional (CNN), comparadas con la cota de Cramér--Rao. La Tabla~\ref{tab:aportes}
+separa lo reproducido, lo extendido y lo original.
+
+% =====================================================================
+\section{Delimitación del problema físico}\label{sec:delim}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Delimitación del problema.}\label{tab:delim}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.1cm}X}
+\toprule
+Objeto de estudio & Una partícula sin espín de masa $m$ en un potencial armónico bidimensional
+anisótropo; equivalentemente, dos modos bosónicos independientes (dos modos de movimiento de un
+ion atrapado, o dos familias de modos transversales de una cavidad). \\
+Observador y marco & Laboratorio inercial, no relativista; origen en el mínimo del potencial y
+ejes $x,y$ a lo largo de sus ejes principales. Tiempo $t=0$ al terminar la preparación. \\
+Preparación & (1) Estado coherente de dos modos $\ket{\alpha,\beta}$ (estado base desplazado).
+(2) Medición proyectiva de energía que selecciona la variedad
+$\{\ket{pK,q(N-K)}\}_{K=0}^{N}$ (regla de Lüders, con post-selección). Con desafinación se
+supone una resolución en energía $\Delta E$ tal que $\hbar|\deff|N\ll\Delta E\ll\hbar\omega_0$,
+de modo que el filtro selecciona la misma variedad. \\
+Medición & Detección de posición (regla de Born, $\rho=|\Psi|^2$); cada detección destruye el
+estado, por lo que se repite la preparación $M$ veces y se acumula un histograma de
+$48\times48$ píxeles (una ``foto''). Se toman fotos en $J$ instantes. \\
+Entorno & Ninguno: sistema cerrado. Se desprecian decoherencia, pérdida de cuantos,
+anarmonicidad e imperfecciones del detector (eficiencia 1, sin cuentas oscuras). \\
+Interacciones & No hay interacción interna: $\hat H$ es separable. La desafinación es un
+desajuste estático de parámetros, no una interacción. \\
+Hipótesis y aproximaciones & $\delta_x,\delta_y$ constantes; $\hat H$ independiente del
+tiempo; $|\xi|=1$ en los ejemplos; sin truncamiento de base: el estado vive en $N+1$ niveles. \\
+Formulación & $\mathcal H=L^2(\mathbb R)\otimes L^2(\mathbb R)$;
+$\hat H=\hbar\omega_x(\hat n_x+\tfrac12)+\hbar\omega_y(\hat n_y+\tfrac12)$; observables
+$\hat x,\hat y$, densidad $\rho$, corriente $\mathbf J$, fase $\phi$ (parámetro del estado). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Formulación cuántica}
+
+\subsection{Estados de Lissajous}
+Con $\hbar=m=\omega_0=1$ y $\omega_x=q$, $\omega_y=p$ ($p,q$ coprimos), los niveles
+$\ket{n_x,n_y}$ con $qn_x+pn_y=Npq$ son degenerados, con $n_x=pK$, $n_y=q(N-K)$,
+$K=0,\dots,N$. Proyectar $\ket{\alpha,\beta}$ sobre ese subespacio da~\cite{russo2024}
+\begin{equation}\label{eq:estado}
+\ket{\Psi_N}=\mathcal N\sum_{K=0}^{N}
+\left[\frac{(qN)!}{(pK)!\,(q(N-K))!}\right]^{1/2}\xi^{K}\,\ket{pK,\,q(N-K)},
+\qquad \xi=\frac{\alpha^{p}}{\beta^{q}}=|\xi|\,e^{-iq\phi},
+\end{equation}
+con $\alpha$ real y $\beta=|\beta|e^{i\phi}$. La función de onda es
+$\Psi(x,y)=\sum_K c_K\,\varphi^{(q)}_{pK}(x)\,\varphi^{(p)}_{q(N-K)}(y)$, donde
+$\varphi^{(\omega)}_n$ son las autofunciones del oscilador 1D de frecuencia $\omega$. La
+densidad $\rho=|\Psi|^2$ y la corriente $\mathbf J=\operatorname{Im}(\Psi^*\nabla\Psi)$
+son estacionarias. Para $p=q=1$ el estado es un estado coherente SU(2) de espín $N/2$ y
+$\FQ=N$~\cite{arecchi1972,pezze2014}; para $p\neq q$ el término $(q-p)\hat J_3$ del hamiltoniano en la
+realización de Schwinger impide esa identificación~\cite{russo2024}.
+
+\subsection{Desafinación: precesión exacta}
+Sea ahora $\omega_x=q+\delta_x$, $\omega_y=p+\delta_y$. La energía de cada componente es
+\begin{align}
+E_K&=(q+\delta_x)\left(pK+\tfrac12\right)+(p+\delta_y)\left(q(N-K)+\tfrac12\right)\nonumber\\
+&=\underbrace{pqN+\tfrac{p+q}{2}+\tfrac{\delta_x+\delta_y}{2}+q\delta_yN}_{E_0}
++\underbrace{(p\delta_x-q\delta_y)}_{\deff}\,K .
+\end{align}
+El desdoblamiento es lineal en $K$, así que, salvo una fase global,
+$c_K(t)=c_K\,e^{-i\deff K t}$, que equivale a $\xi\to\xi\,e^{-i\deff t}$. Comparando con
+$\xi=|\xi|e^{-iq\phi}$:
+\begin{equation}\label{eq:precesion}
+\boxed{\;\phi(t)=\phi_0+\frac{\deff}{q}\,t,\qquad \deff=p\,\delta_x-q\,\delta_y,\qquad
+\Tprec=\frac{2\pi}{|\deff|}\;}
+\end{equation}
+El periodo sale de que la densidad es periódica en $\phi$ con periodo $2\pi/q$. El estado
+\emph{nunca sale de la familia de Lissajous}: solo cambia su fase. La curva clásica casi
+conmensurable obedece la misma ley: con $\theta_x=\omega_xt$ y $\theta_y=\omega_yt-\phi_0$, el
+desfase que fija la forma, $p\theta_x-q\theta_y$, crece como $q\phi_0+\deff t$.
+
+\subsection{Métricas: tolerancia e información}
+\textbf{Distancia.} Para comparar dos figuras usamos la distancia de variación total
+$D(\rho_1,\rho_2)=\tfrac12\int|\rho_1-\rho_2|\,dx\,dy\in[0,1]$. Su sentido operativo: con una
+sola detección, la mejor probabilidad de decidir cuál de las dos densidades la produjo es
+$\tfrac12(1+D)$. Definimos la tolerancia $\Delta\phi_{\rm tol}(N)$ como el giro de fase con el
+que $D=0.2$ (60\,\% de acierto por detección). Si la figura debe ``verse igual'' durante un
+tiempo $T_{\rm obs}$, la ec.~\eqref{eq:precesion} da el criterio
+\begin{equation}\label{eq:criterio}
+|\deff|\;\lesssim\;\frac{q\,\Delta\phi_{\rm tol}(N)}{T_{\rm obs}} .
+\end{equation}
+
+\textbf{Información de Fisher.} La información que trae una detección de posición sobre $\phi$
+es $\Fpos_\phi=\int(\partial_\phi\rho)^2/\rho\,dx\,dy$, y la máxima permitida por el estado es
+la información cuántica $\FQ=4\operatorname{Var}(q\hat K)=4q^2\operatorname{Var}(K)$, porque
+$\partial_\phi\ket{\Psi}=-iq\hat K\ket{\Psi}$~\cite{braunstein1994}. Con $M$ detecciones independientes la
+cota de Cramér--Rao es $\Delta\phi\geq1/\sqrt{M\Fpos_\phi}\geq1/\sqrt{M\FQ}$. Para estimar
+$\deff$ con fotos en instantes $t_j$, el modelo $\phi_j=\phi_0+s\,t_j$ ($s=\deff/q$) tiene
+matriz de Fisher
+$I=M\sum_j\Fpos(\phi_j)\begin{pmatrix}1&t_j\\t_j&t_j^2\end{pmatrix}$ y
+$\Delta\deff\geq q\,[I^{-1}]_{ss}^{1/2}$.
+
+% =====================================================================
+\section{Métodos numéricos}
+\textbf{Funciones de onda.} Las autofunciones $\varphi_n^{(\omega)}$ se calculan con la
+recurrencia estable
+$\varphi_{n+1}=\sqrt{2/(n+1)}\,\xi\varphi_n-\sqrt{n/(n+1)}\,\varphi_{n-1}$,
+$\xi=\sqrt\omega x$, y sus derivadas con operadores escalera (sin diferencias finitas). Los
+coeficientes de \eqref{eq:estado} se evalúan con $\ln\Gamma$ para evitar desbordes. La malla es
+cuadrada, $[-L,L]^2$, con $L$ elegido 10\,\% más allá del punto de retorno clásico más 3
+longitudes de oscilador.
+
+\textbf{Evolución.} Es exacta en la base de energía: $c_K(t)=c_K(0)e^{-iE_Kt}$ con las
+energías desafinadas; no hay integración temporal ni error de paso.
+
+\textbf{Detecciones simuladas.} La densidad se integra sobre píxeles de $48\times48$ (cada uno
+suma $3\times3$ puntos de malla) y se tabula en 1441 fases equiespaciadas en $[0,\pi/q]$. Una
+foto es una muestra multinomial de $M$ cuentas. La fase se identifica solo en $[0,\pi/q]$
+porque $\rho(\phi)=\rho(-\phi)$.
+
+\textbf{Estimadores.} (a) Máxima verosimilitud (MLE): se elige la fase de la tabla que maximiza $\sum_i H_i\ln P_i(\phi)$, donde $H_i$ son las cuentas del píxel $i$ y $P_i(\phi)$ su probabilidad.
+(b) CNN: tres capas convolucionales ($16$, $32$ y $64$ filtros de $3\times3$, ReLU y \emph{max-pooling})
+y dos capas densas ($128$, $1$), entrenada con error cuadrático medio, Adam (tasa $10^{-3}$, lotes
+de 128), 40 épocas, $10^5$ fotos de entrenamiento y $5\times10^3$ de validación con
+$\phi\sim U(0,\pi)$, $N=10$, $M=2000$. (c) Para $\deff$: fase estimada en $J=11$ instantes
+y ajuste lineal ponderado con pesos $M\Fpos(\hat\phi_j)$; error cuadrático medio sobre 2000
+repeticiones Monte Carlo en 1:1 y 300 en 1:2 (error estadístico relativo $\approx1.6\,\%$ y $4\,\%$).
+
+\textbf{Verificación y reproducibilidad.} Un conjunto de pruebas automáticas comprueba la
+ortonormalidad de la base ($<10^{-10}$), la normalización, $\nabla\!\cdot\!\mathbf J=0$,
+$\mathbf J=0$ en $\phi=0$, $\FQ=N$ en 1:1 y la precesión exacta. La Tabla~\ref{tab:conv}
+muestra la convergencia con la malla. Software: Python 3.12, NumPy 2.5, SciPy 1.18,
+Matplotlib 3.11, PyTorch 2.15 (CUDA 13.2, GPU RTX 4060 Ti); semillas fijas. Código, datos y
+comandos: \url{https://github.com/sacarrasquillah042/lissajous-cuantico-desafinado}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Convergencia respecto a la malla (caso 1:1). Diferencias relativas respecto a la malla
+más fina ($501^2$ puntos).}\label{tab:conv}
+\begin{tabular}{rrcccc}
+\toprule
+$N$ & puntos & $|\!\int\!\rho-1|$ & $\Delta\phi_{\rm tol}$ (rad) & dif.\ rel.\ & dif.\ rel.\ $\Fpos(\pi/4)$\\
+\midrule
+10 & 121 & $6\times10^{-11}$ & 0.3911 & $1.2\times10^{-4}$ & $2.0\times10^{-3}$\\
+10 & 261 & $9\times10^{-11}$ & 0.3911 & $6.2\times10^{-5}$ & $3.6\times10^{-4}$\\
+10 & 501 & $1\times10^{-10}$ & 0.3911 & --- & ---\\
+20 & 121 & $6\times10^{-12}$ & 0.2779 & $2.0\times10^{-4}$ & $2.9\times10^{-3}$\\
+20 & 261 & $9\times10^{-12}$ & 0.2779 & $6.1\times10^{-5}$ & $4.5\times10^{-4}$\\
+20 & 501 & $1\times10^{-11}$ & 0.2779 & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Resultados}
+
+\subsection{Reproducción}
+La Fig.~\ref{fig:iso} reproduce el caso isótropo de~\cite{russo2024}: en $\phi=0$ la corriente se anula y
+la densidad muestra franjas (estado estático); al aumentar $\phi$ la probabilidad empieza a
+circular, y en $\phi=\pi/2$ aparece un anillo sin franjas (vórtice), con
+$\langle L_z\rangle=N\sin\phi$. La Fig.~\ref{fig:aniso} muestra los casos 1:2 y 2:3: la
+densidad sigue la curva clásica con la energía media del estado.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{fig05_isotropo_estatico_vortice.pdf}
+\caption{Reproducción, caso 1:1 con $N=10$. Arriba: densidad $\rho$ con la curva clásica
+(punteada). Abajo: corriente $\mathbf J$. De izquierda a derecha, $\phi=0$ (estático, franjas)
+a $\phi=\pi/2$ (vórtice, sin franjas).}\label{fig:iso}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{fig06_anisotropos.pdf}
+\caption{Reproducción, casos anisótropos: 1:2 ($N=8$) con $\phi=0$ y $\phi=\pi/4$, y 2:3
+($N=5$) con $\phi=0$.}\label{fig:aniso}
+\end{figure}
+
+\subsection{Precesión bajo desafinación}
+La Fig.~\ref{fig:prec} compara la evolución cuántica exacta en 1:1 con $\deff=0.01$ con un
+ciclo clásico en el mismo instante: la figura cuántica gira igual que la clásica, pasando de
+estática a vórtice y de vuelta en medio periodo de precesión. Midiendo la fidelidad entre el
+estado evolucionado y el estado de Lissajous con la fase predicha por \eqref{eq:precesion},
+$1-F<10^{-12}$ en todos los instantes y casos probados (1:1 con $N=10$, $\delta_x=0.01$; 1:2
+con $N=8$, $\delta_x=0.01$; 2:3 con $N=5$, $\delta_x=0.003$, $\delta_y=-0.002$). La
+Fig.~\ref{fig:fid} muestra que la fidelidad con el estado \emph{inicial} cae y revive en
+$\Tprec$, cada vez más rápido al crecer $N$, mientras que la fidelidad con la \emph{familia}
+(maximizada sobre $\phi$) permanece en 1.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{fig07_precesion_11.pdf}
+\caption{Precesión, 1:1 con $N=10$ y $\deff=0.01\,\omega_0$ ($\Tprec=200\pi/\omega_0$). Arriba:
+densidad cuántica exacta en $t=0,\ \tfrac18,\ \tfrac14,\ \tfrac38,\ \tfrac12\,\Tprec$. Abajo:
+curva clásica en el mismo instante.}\label{fig:prec}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{fig10_fidelidad.pdf}
+\caption{Fidelidad $|\braket{\Psi(0)}{\Psi(t)}|^2$ para $N=5$ a $40$ (1:1, $\deff=0.01$).
+Línea punteada: fidelidad con la familia de Lissajous, igual a 1 a precisión de máquina.}
+\label{fig:fid}
+\end{figure}
+
+\subsection{Tolerancia}
+La Fig.~\ref{fig:tol} muestra $D$ en función del giro $\Delta\phi$ y la tolerancia resultante.
+Para $\phi_0=0$, $\Delta\phi_{\rm tol}=0.549$, $0.391$, $0.278$ y $0.197$~rad con
+$N=5,10,20,40$ (pendiente $-0.49$ en escala log-log); para $\phi_0=\pi/4$,
+$0.313$, $0.227$, $0.166$ y $0.121$~rad (pendiente $-0.46$). Las pendientes cambian menos de
+$0.01$ al usar umbrales $D=0.1$ o $0.3$. El estado estático es más tolerante porque en
+$\phi=0$ la densidad es estacionaria respecto a $\phi$ ($\partial_\phi\rho=0$).
+Con \eqref{eq:criterio}, observar una figura 1:1 de $N=10$ sin cambio apreciable durante
+$100$ periodos ($T_{\rm obs}=200\pi$) exige $|\deff|\lesssim 6\times10^{-4}\,\omega_0$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{fig11_tolerancia.pdf}
+\caption{Izquierda: distancia de variación total frente al giro de fase (continua $\phi_0=0$,
+punteada $\phi_0=\pi/4$); la línea horizontal marca el umbral $D=0.2$. Derecha: tolerancia
+$\Delta\phi_{\rm tol}$ frente a $N$, con la referencia $\propto N^{-1/2}$.}\label{fig:tol}
+\end{figure}
+
+\subsection{Información y estimación}
+La información de posición en la mejor fase vale $2.86$, $5.80$, $11.70$ y $23.54$ para
+$N=5,10,20,40$, frente a $\FQ=N$: la posición recupera de forma estable el $57$--$59\,\%$
+del techo cuántico, y ambas crecen $\propto N$ (Fig.~\ref{fig:fisher}). La información se
+anula en $\phi=0$, por la misma razón que hace al estado estático más tolerante.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{fig12_fisher.pdf}
+\caption{Izquierda: fracción $\Fpos_\phi/\FQ$ frente a la fase de trabajo. Derecha:
+información por detección en la mejor fase frente a $N$, con el techo cuántico
+$4q^2\operatorname{Var}(K)$.}\label{fig:fisher}
+\end{figure}
+
+La Tabla~\ref{tab:cnn} compara los estimadores de la fase en un instante ($N=10$, $M=2000$).
+La MLE coincide con la cota de Cramér--Rao dentro del error Monte Carlo; la CNN queda a un
+factor $1.16$--$1.28$ de ella. Su error de validación sobre todo el intervalo ($0.0151$~rad)
+es mayor porque incluye las fases cercanas a $0$ y $\pi$, donde la información se anula.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Error cuadrático medio de la fase (rad), $N=10$, 1:1, $M=2000$, 500 fotos por fase.}
+\label{tab:cnn}
+\begin{tabular}{lcccc}
+\toprule
+$\phi$ & $\pi/8$ & $\pi/4$ & $3\pi/8$ & $\pi/2$\\
+\midrule
+CNN & 0.0121 & 0.0123 & 0.0117 & 0.0119\\
+MLE & 0.0104 & 0.0096 & 0.0099 & 0.0104\\
+Cota de Cramér--Rao & 0.0104 & 0.0096 & 0.0101 & 0.0101\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para estimar $\deff$ se toman fotos en 11 instantes mientras la fase recorre el 60\,\% del
+intervalo identificable (Fig.~\ref{fig:delta}). La Tabla~\ref{tab:delta} resume el error de
+$\hat\deff$ para $\deff=0.01$. Con la MLE el error relativo es de $0.3$--$1\,\%$ en 1:1 y de
+$0.7$--$2.6\,\%$ en 1:2, sigue la cota de Cramér--Rao y cae como $M^{-1/2}$ en ambos casos; el
+caso anisótropo, que no es SU(2), se estima igual de bien en relación con su cota, que es mayor
+porque $\phi$ avanza a la mitad de velocidad ($\deff/q$ con $q=2$). La CNN, entrenada solo con
+$M=2000$, queda a un factor $1.4$ de la cota en $M=500$ y en $M=2000$, pero empeora en $M=8000$
+(factor $4.4$): una foto mucho menos ruidosa que las del entrenamiento la saca de su
+distribución de datos. Entrenarla con $M$ variable es el paso natural siguiente.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figuras/fig_estimacion_delta_11_N10.pdf}%
+  {\includegraphics[width=\linewidth]{fig_estimacion_delta_11_N10.pdf}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\vspace{1cm}\PEND{copiar resultados/fig\_estimacion\_delta\_11\_N10.pdf a articulo/figuras/}\vspace{1cm}}}}
+\caption{Estimación de $\deff$ (1:1, $N=10$, $\deff=0.01$). (a) Una realización con $M=2000$:
+fase estimada en cada instante y recta exacta. (b) Error de $\hat\deff$ frente a $M$
+(2000 repeticiones), con la cota de Cramér--Rao.}\label{fig:delta}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Error cuadrático medio de $\hat\deff$ en unidades de $10^{-4}\,\omega_0$ ($\deff=0.01\,\omega_0$, $J=11$ instantes; 2000 repeticiones en 1:1 y 300 en 1:2). La CNN se entrenó solo con $M=2000$.}
+\label{tab:delta}
+\begin{tabular}{llccc}
+\toprule
+Caso & $M$ & Cota & MLE & CNN\\
+\midrule
+1:1, $N=10$ & 500  & $1.03$ & $1.02$ & $1.42$\\
+            & 2000 & $0.51$ & $0.52$ & $0.75$\\
+            & 8000 & $0.26$ & $0.26$ & $1.12$\\
+1:2, $N=8$  & 500  & $2.64$ & $2.56$ & ---\\
+            & 2000 & $1.32$ & $1.36$ & ---\\
+            & 8000 & $0.66$ & $0.66$ & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discusión}
+
+\textbf{Qué cambia y qué no.} La desafinación no destruye el estado de Lissajous: lo hace
+girar dentro de su familia. Lo que se pierde es la \emph{estacionariedad}, que era la propiedad
+central de~\cite{russo2024}. En el caso 1:1 esto es la precesión de Larmor de un estado coherente SU(2)~\cite{arecchi1972}; lo nuevo es que la ley vale para cualquier $p\!:\!q$ coprimo, aunque el estado no sea
+SU(2)-coherente, y que la combinación relevante es $\deff=p\delta_x-q\delta_y$: un desajuste
+en ambos ejes que respete la razón ($\delta_x/\delta_y=q/p$) no produce precesión. La
+coincidencia con la ley clásica es exacta, no semiclásica: vale para todo $N$.
+
+\textbf{Tolerancia.} La escala $N^{-1/2}$ tiene una lectura sencilla: cuantos más cuantos, más
+finas las franjas y antes se nota un giro. En consecuencia, figuras más ``clásicas'' (mayor
+$N$) exigen osciladores mejor afinados, según \eqref{eq:criterio}. El exponente es numérico; no
+tenemos aún una derivación analítica, aunque es coherente con que la información por detección
+crezca $\propto N$ y la distancia entre densidades cercanas sea $D\approx\tfrac12\Delta\phi
+\int|\partial_\phi\rho|$.
+
+\textbf{Sensor.} La misma sensibilidad que limita la tolerancia convierte a la figura en un
+sensor de $\deff$. La medición de posición no es óptima (recupera $\approx58\,\%$ de $\FQ$),
+pero es la medición natural de una imagen; la MLE alcanza su cota. La CNN queda a un 20\,\% de
+la cota sin conocer el modelo, lo que concuerda con trabajos que muestran que las CNN pueden
+acercarse a los límites de precisión en estimación a partir de imágenes~\cite{proppe2025,lumino2018}. La red, sin embargo, solo es fiable en el régimen de ruido con el que se entrenó (Tabla~\ref{tab:delta}). La ventaja
+práctica de la red aparecería con imperfecciones no modeladas (eficiencia, ruido de fondo,
+desalineación), donde la MLE requiere el modelo exacto; no lo estudiamos aquí.
+
+\textbf{Limitaciones.} Sistema cerrado y detector ideal; desafinación estática; post-selección
+con probabilidad de éxito no analizada; tolerancia y escalamiento obtenidos numéricamente para
+1:1; el estimador de $\deff$ supone que la fase no da la vuelta durante la medición
+(identificabilidad en $[0,\pi/q]$). Plataformas candidatas para una prueba experimental son
+los dos modos de movimiento de un ion atrapado, donde las frecuencias se ajustan con los
+voltajes de la trampa, y las cavidades láser casi degeneradas~\cite{lin2012}, análogo clásico de la
+misma ecuación.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Reproducido, extendido y original.}\label{tab:aportes}
+\begin{tabularx}{\linewidth}{Xl}
+\toprule
+Resultado & Tipo\\
+\midrule
+Estados de Lissajous, densidad y corriente en 1:1, 1:2, 2:3 (Figs.~\ref{fig:iso},\,\ref{fig:aniso}) & Reproducción de~\cite{russo2024}\\
+Precesión en 1:1 (precesión de Larmor de un estado SU(2)); $\FQ=N$ & Reproducción de resultados conocidos~\cite{arecchi1972,pezze2014}\\
+Ley $\deff=p\delta_x-q\delta_y$ y conservación de la familia para $p\!:\!q$ general (ec.~\ref{eq:precesion}) & Extensión\\
+Tolerancia con la distancia $D$ y escala $\Delta\phi_{\rm tol}\propto N^{-1/2}$; criterio \eqref{eq:criterio} & Original\\
+Estimación de $\deff$ con MLE y CNN frente a Cramér--Rao; fracción $\Fpos/\FQ\approx0.58$ & Original (aplicación)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Conclusiones}
+\begin{enumerate}
+\item Un estado de Lissajous proyectado en un oscilador desafinado precesa exactamente dentro
+de su familia con $\phi(t)=\phi_0+\deff t/q$, $\deff=p\delta_x-q\delta_y$ y
+$\Tprec=2\pi/|\deff|$, la misma ley que la curva clásica, para cualquier razón coprima.
+\item La figura deja de ser distinguible tras un giro $\Delta\phi_{\rm tol}\propto N^{-1/2}$,
+lo que da un criterio de afinación $|\deff|\lesssim q\Delta\phi_{\rm tol}/T_{\rm obs}$.
+\item La propia figura sirve para medir $\deff$: con detecciones de posición la MLE alcanza la
+cota de Cramér--Rao y una CNN queda a un factor $\approx1.2$; la posición recupera cerca del
+$58\,\%$ de la información cuántica.
+\item Quedan abiertos la derivación analítica del exponente, el efecto de decoherencia,
+anarmonicidad e imperfecciones del detector, y una propuesta experimental concreta.
+\end{enumerate}
+
+% =====================================================================
+\section*{Disponibilidad de código y datos}
+Todo el código, las pruebas, los resultados (\texttt{resultados/*.json}) y las instrucciones
+de ejecución están en
+\url{https://github.com/sacarrasquillah042/lissajous-cuantico-desafinado} (licencia MIT).
+
+\section*{Declaración de uso de inteligencia artificial}
+Usamos Claude (Anthropic) como asistente para organizar la búsqueda bibliográfica, escribir y
+revisar código Python, dar formato LaTeX y redactar borradores. Todas las referencias fueron
+verificadas por los autores en arXiv o en la editorial, y todos los resultados numéricos se
+obtuvieron ejecutando el código del repositorio. La elección del problema, la verificación de
+las derivaciones y la responsabilidad del contenido son de los autores. La IA no es autora.
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+\bibitem{russo2024} E.~J. Russo, \emph{Quantum Lissajous figures via projection}, tesis de
+maestría, Rochester Institute of Technology (2024); arXiv:2405.12291.
+\bibitem{russo2026} E.~J. Russo, J.~Schneeloch, E.~E. Hach~III, R.~J. Birrittella, W.~Vargas y
+C.~C. Gerry, \emph{Lissajous coherent states via projection}, arXiv:2603.00788 (2026).
+\bibitem{keski2019} J.~Keski-Rahkonen, A.~Ruhanen, E.~J. Heller y E.~Räsänen, \emph{Quantum
+Lissajous scars}, Phys.\ Rev.\ Lett.\ \textbf{123}, 214101 (2019); arXiv:1911.09729.
+\bibitem{chen2003} Y.~F. Chen y K.~F. Huang, J.\ Phys.\ A \textbf{36}, 7751 (2003);
+doi:10.1088/0305-4470/36/28/305.
+\bibitem{lin2012} Y.~C. Lin, T.~H. Lu, K.~F. Huang y Y.~F. Chen, Phys.\ Rev.\ E \textbf{85},
+046217 (2012).
+\bibitem{arecchi1972} F.~T. Arecchi, E.~Courtens, R.~Gilmore y H.~Thomas, Phys.\ Rev.\ A
+\textbf{6}, 2211 (1972).
+\bibitem{braunstein1994} S.~L. Braunstein y C.~M. Caves, Phys.\ Rev.\ Lett.\ \textbf{72},
+3439 (1994); doi:10.1103/PhysRevLett.72.3439.
+\bibitem{pezze2014} L.~Pezzè y A.~Smerzi, \emph{Quantum theory of phase estimation},
+arXiv:1411.5164 (2014).
+\bibitem{proppe2025} A.~H. Proppe \emph{et al.}, \emph{Imaging at the quantum limit with
+convolutional neural networks}, arXiv:2506.13488 (2025).
+\bibitem{lumino2018} A.~Lumino \emph{et al.}, \emph{Experimental phase estimation enhanced by
+machine learning}, Phys.\ Rev.\ Applied \textbf{10}, 044033 (2018); arXiv:1712.07570.
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\section{Revistas candidatas}\label{app:revistas}
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Revistas candidatas para el manuscrito.}\label{tab:revistas}
+\begin{tabularx}{\linewidth}{p{2.6cm}p{2.3cm}p{3.6cm}X}
+\toprule
+Revista & Editorial / país & Enlace & Alcance y justificación\\
+\midrule
+American Journal of Physics & AIP Publishing y AAPT / EE.\,UU. & \url{https://pubs.aip.org/aapt/ajp} &
+Física a nivel universitario con énfasis conceptual; encaja una extensión reproducible y didáctica de un resultado de mecánica cuántica.\\
+European Journal of Physics & IOP Publishing / Reino Unido & \url{https://iopscience.iop.org/journal/0143-0807} &
+Física universitaria e investigación accesible; acepta trabajos con simulación y código abierto.\\
+Revista Mexicana de Física (E) & Sociedad Mexicana de Física / México & \url{https://rmf.smf.mx} &
+Sección de educación; acepta manuscritos en español, adecuada para un trabajo de curso de posgrado o fin de carrera.\\
+Revista Brasileira de Ensino de Física & Sociedade Brasileira de Física / Brasil & \url{https://www.scielo.br/j/rbef/} &
+Enseñanza e investigación en física, acceso abierto; recibe artículos en español.\\
+Journal of Physics A: Math.\ and Theoretical & IOP Publishing / Reino Unido & \url{https://iopscience.iop.org/journal/1751-8121} &
+Estados coherentes y física matemática; allí se publicó la referencia~\cite{chen2003}. Exigiría la derivación analítica del exponente.\\
+Quantum Reports & MDPI / Suiza & \url{https://www.mdpi.com/journal/quantumrep} &
+Acceso abierto en fundamentos y tecnologías cuánticas; ha publicado trabajos sobre estados coherentes del oscilador anisótropo.\\
+Physical Review A & American Physical Society / EE.\,UU. & \url{https://journals.aps.org/pra} &
+Óptica cuántica y metrología; opción ambiciosa si se añade un modelo experimental (iones atrapados) con ruido.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
